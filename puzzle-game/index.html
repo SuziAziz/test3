@@ -74,20 +74,31 @@
     background:#eee;
     user-select:none;
   }
+  #board.dragging-active{
+    overflow:visible;
+  }
   .tile{
     position:relative;
     background-size:300% 300%;
     background-repeat:no-repeat;
-    cursor:pointer;
+    cursor:grab;
     border-radius:6px;
     outline:3px solid transparent;
-    transition:outline-color .15s, transform .12s, filter .2s;
+    touch-action:none;
+    transition:outline-color .15s, filter .2s, box-shadow .15s;
+    will-change:transform;
   }
   .tile:hover{ filter:brightness(1.05); }
-  .tile.selected{
+  .tile.dragging{
+    cursor:grabbing;
+    z-index:20;
+    box-shadow:0 14px 26px rgba(0,0,0,0.35);
+    filter:brightness(1.08);
+    transition:none;
+  }
+  .tile.drag-over{
     outline-color:var(--accent);
-    transform:scale(0.94);
-    z-index:2;
+    filter:brightness(1.15);
   }
   .tile .num{
     position:absolute;
@@ -191,7 +202,7 @@
 <body>
 
   <h1>🐾 Puzzle Kucing 3x3</h1>
-  <p class="subtitle">Susun semula 9 keping gambar supaya kembali kepada gambar asal. Klik satu petak, kemudian klik petak lain untuk tukar tempat.</p>
+  <p class="subtitle">Susun semula 9 keping gambar supaya kembali kepada gambar asal. <strong>Seret (drag)</strong> satu petak dan lepaskan di atas petak lain untuk tukar tempat.</p>
 
   <div class="panel">
     <div class="stats">
@@ -312,12 +323,12 @@
 
   let currentImage = DEFAULT_IMAGE;
   let order = [];       // order[cellIndex] = originalTileIndex currently shown there
-  let selected = null;
   let moves = 0;
   let seconds = 0;
   let timerHandle = null;
   let started = false;
   let solved = false;
+  let dragState = null;
 
   function bgPosFor(tileIndex){
     const row = Math.floor(tileIndex / SIZE);
@@ -337,7 +348,7 @@
       const numTag = document.createElement('span');
       numTag.className = 'num';
       tile.appendChild(numTag);
-      tile.addEventListener('click', () => onTileClick(i));
+      tile.addEventListener('pointerdown', (e) => onPointerDown(e, tile, i));
       board.appendChild(tile);
     }
     render();
@@ -350,7 +361,6 @@
       const tile = tiles[cell];
       tile.style.backgroundPosition = bgPosFor(tileIndex);
       tile.querySelector('.num').textContent = tileIndex + 1;
-      tile.classList.toggle('selected', selected === cell);
     }
   }
 
@@ -366,7 +376,6 @@
         [order[i], order[j]] = [order[j], order[i]];
       }
     } while (isSolved());
-    selected = null;
     moves = 0;
     seconds = 0;
     started = false;
@@ -377,27 +386,79 @@
     render();
   }
 
-  function onTileClick(cell){
+  // --- Drag and drop (pointer events cover mouse, touch and stylus) ---
+
+  function onPointerDown(e, tile, sourceCell){
     if(solved) return;
     if(!started){
       started = true;
       startTimer();
     }
-    if(selected === null){
-      selected = cell;
-      render();
-      return;
+    e.preventDefault();
+    tile.setPointerCapture(e.pointerId);
+    dragState = {
+      pointerId: e.pointerId,
+      sourceCell,
+      tile,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastTarget: null,
+      moved: false
+    };
+    board.classList.add('dragging-active');
+    tile.classList.add('dragging');
+    tile.addEventListener('pointermove', onPointerMove);
+    tile.addEventListener('pointerup', onPointerUp);
+    tile.addEventListener('pointercancel', onPointerUp);
+  }
+
+  function onPointerMove(e){
+    if(!dragState || e.pointerId !== dragState.pointerId) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    if(Math.abs(dx) > 2 || Math.abs(dy) > 2) dragState.moved = true;
+    dragState.tile.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
+
+    dragState.tile.style.pointerEvents = 'none';
+    const elUnder = document.elementFromPoint(e.clientX, e.clientY);
+    dragState.tile.style.pointerEvents = '';
+
+    const targetTile = elUnder ? elUnder.closest('.tile') : null;
+    if(dragState.lastTarget && dragState.lastTarget !== targetTile){
+      dragState.lastTarget.classList.remove('drag-over');
     }
-    if(selected === cell){
-      selected = null;
-      render();
-      return;
+    if(targetTile && targetTile !== dragState.tile && board.contains(targetTile)){
+      targetTile.classList.add('drag-over');
+      dragState.lastTarget = targetTile;
+    } else {
+      dragState.lastTarget = null;
     }
-    [order[selected], order[cell]] = [order[cell], order[selected]];
-    moves++;
-    selected = null;
-    updateStats();
+  }
+
+  function onPointerUp(e){
+    if(!dragState || e.pointerId !== dragState.pointerId) return;
+    const { tile, sourceCell, lastTarget } = dragState;
+
+    tile.classList.remove('dragging');
+    tile.style.transform = '';
+    tile.removeEventListener('pointermove', onPointerMove);
+    tile.removeEventListener('pointerup', onPointerUp);
+    tile.removeEventListener('pointercancel', onPointerUp);
+    board.classList.remove('dragging-active');
+
+    if(lastTarget){
+      lastTarget.classList.remove('drag-over');
+      const targetCell = parseInt(lastTarget.dataset.cell, 10);
+      if(targetCell !== sourceCell){
+        [order[sourceCell], order[targetCell]] = [order[targetCell], order[sourceCell]];
+        moves++;
+        updateStats();
+      }
+    }
+
+    dragState = null;
     render();
+
     if(isSolved()){
       solved = true;
       stopTimer();
@@ -444,7 +505,6 @@
   let peeking = false;
   peekBtn.addEventListener('click', () => {
     peeking = !peeking;
-    board.style.filter = peeking ? 'none' : '';
     if(peeking){
       Array.from(board.children).forEach((tile, cell) => {
         tile.style.backgroundPosition = bgPosFor(cell);
