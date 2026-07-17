@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzle Kucing 3x3 🐱</title>
+<style>
+  :root{
+    --bg1:#fdf6e3;
+    --bg2:#d7f2d3;
+    --card:#ffffff;
+    --accent:#ff8a65;
+    --accent-dark:#e6673f;
+    --text:#3b3b3b;
+    --grid-gap: 6px;
+    --grid-size: min(88vw, 480px);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Trebuchet MS','Segoe UI',sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, #fff6da 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #cdeecb 0%, transparent 45%),
+      linear-gradient(160deg, var(--bg1), var(--bg2));
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 12px 60px;
+  }
+  h1{
+    margin:8px 0 2px;
+    font-size:1.8rem;
+    text-align:center;
+  }
+  p.subtitle{
+    margin:0 0 18px;
+    text-align:center;
+    color:#6b6b6b;
+    font-size:0.95rem;
+    max-width:520px;
+  }
+  .panel{
+    background:var(--card);
+    border-radius:20px;
+    padding:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.12);
+    width:var(--grid-size);
+    max-width:96vw;
+  }
+  .stats{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+    font-weight:bold;
+    font-size:0.95rem;
+  }
+  .stats span.value{
+    color:var(--accent-dark);
+  }
+  #board{
+    position:relative;
+    width:100%;
+    aspect-ratio:1/1;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,1fr);
+    gap:var(--grid-gap);
+    border-radius:14px;
+    overflow:hidden;
+    background:#eee;
+    user-select:none;
+  }
+  .tile{
+    position:relative;
+    background-size:300% 300%;
+    background-repeat:no-repeat;
+    cursor:pointer;
+    border-radius:6px;
+    outline:3px solid transparent;
+    transition:outline-color .15s, transform .12s, filter .2s;
+  }
+  .tile:hover{ filter:brightness(1.05); }
+  .tile.selected{
+    outline-color:var(--accent);
+    transform:scale(0.94);
+    z-index:2;
+  }
+  .tile .num{
+    position:absolute;
+    top:4px;
+    left:4px;
+    background:rgba(0,0,0,0.45);
+    color:#fff;
+    font-size:11px;
+    padding:1px 6px;
+    border-radius:8px;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .2s;
+  }
+  #board.show-numbers .tile .num{ opacity:1; }
+
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin-top:16px;
+  }
+  button, .upload-btn{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:10px 16px;
+    border-radius:999px;
+    font-size:0.9rem;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 4px 10px rgba(255,138,101,0.4);
+    transition:transform .1s, background .15s;
+  }
+  button:hover, .upload-btn:hover{ background:var(--accent-dark); transform:translateY(-1px); }
+  button:active, .upload-btn:active{ transform:translateY(0); }
+  button.secondary{
+    background:#fff;
+    color:var(--accent-dark);
+    border:2px solid var(--accent);
+    box-shadow:none;
+  }
+  button.secondary:hover{ background:#fff3ee; }
+  input[type=file]{ display:none; }
+
+  #preview-wrap{
+    margin-top:18px;
+    text-align:center;
+  }
+  #preview-wrap img{
+    width:120px;
+    border-radius:12px;
+    border:3px solid #fff;
+    box-shadow:0 4px 10px rgba(0,0,0,0.15);
+  }
+  #preview-wrap p{
+    margin:6px 0 0;
+    font-size:0.8rem;
+    color:#777;
+  }
+
+  #win-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.55);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    padding:20px;
+  }
+  #win-overlay.show{ display:flex; }
+  .win-card{
+    background:#fff;
+    border-radius:20px;
+    padding:28px 26px;
+    text-align:center;
+    max-width:340px;
+    animation:pop .35s ease;
+  }
+  @keyframes pop{
+    0%{ transform:scale(.7); opacity:0; }
+    100%{ transform:scale(1); opacity:1; }
+  }
+  .win-card h2{ margin:0 0 8px; font-size:1.6rem; }
+  .win-card p{ margin:0 0 16px; color:#666; }
+  .confetti{
+    font-size:2.4rem;
+    margin-bottom:4px;
+  }
+
+  footer{
+    margin-top:26px;
+    font-size:0.78rem;
+    color:#8a8a8a;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+  <h1>🐾 Puzzle Kucing 3x3</h1>
+  <p class="subtitle">Susun semula 9 keping gambar supaya kembali kepada gambar asal. Klik satu petak, kemudian klik petak lain untuk tukar tempat.</p>
+
+  <div class="panel">
+    <div class="stats">
+      <div>⏱️ Masa: <span class="value" id="timer">00:00</span></div>
+      <div>🔄 Langkah: <span class="value" id="moves">0</span></div>
+    </div>
+    <div id="board" role="grid" aria-label="Papan puzzle 3 kali 3"></div>
+  </div>
+
+  <div class="controls">
+    <button id="shuffleBtn">🔀 Kocok Semula</button>
+    <label class="upload-btn" for="fileInput">🖼️ Muat Naik Gambar</label>
+    <input type="file" id="fileInput" accept="image/*">
+    <button id="hintBtn" class="secondary">👁️ Papar Nombor</button>
+    <button id="peekBtn" class="secondary">🔍 Lihat Gambar Asal</button>
+  </div>
+
+  <div id="preview-wrap">
+    <img id="fullPreview" src="" alt="Pratonton gambar penuh">
+    <p>Pratonton gambar penuh</p>
+  </div>
+
+  <footer>Muat naik gambar kucing anda sendiri (contohnya gambar yang anda hantar) melalui butang "Muat Naik Gambar" untuk main dengan gambar itu.</footer>
+
+  <div id="win-overlay">
+    <div class="win-card">
+      <div class="confetti">🎉🐱🎉</div>
+      <h2>Tahniah!</h2>
+      <p id="winText">Anda selesaikan puzzle!</p>
+      <button id="playAgainBtn">Main Lagi</button>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const DEFAULT_IMAGE = (function(){
+    // Cute placeholder scene (cats playing in a park) drawn as inline SVG,
+    // used until the user's own photo is uploaded.
+    const svg = `
+    <svg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900'>
+      <defs>
+        <linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stop-color='#bfe6ff'/>
+          <stop offset='1' stop-color='#eaf9e3'/>
+        </linearGradient>
+      </defs>
+      <rect width='900' height='900' fill='url(#sky)'/>
+      <circle cx='760' cy='120' r='70' fill='#fff3b0'/>
+      <rect x='0' y='560' width='900' height='340' fill='#8fd694'/>
+      <g stroke='#c0392b' stroke-width='14' fill='none' stroke-linecap='round'>
+        <line x1='120' y1='300' x2='120' y2='560'/>
+        <line x1='320' y1='300' x2='320' y2='560'/>
+        <line x1='120' y1='300' x2='320' y2='300'/>
+      </g>
+      <g stroke='#7f8c8d' stroke-width='6'>
+        <line x1='170' y1='300' x2='170' y2='430'/>
+        <line x1='270' y1='300' x2='270' y2='430'/>
+      </g>
+      <rect x='150' y='430' width='50' height='14' rx='6' fill='#2c3e50'/>
+      <rect x='250' y='430' width='50' height='14' rx='6' fill='#2c3e50'/>
+      <g>
+        <rect x='420' y='220' width='120' height='120' fill='#f1c40f'/>
+        <rect x='450' y='260' width='60' height='80' fill='#e67e22'/>
+        <path d='M420 220 L540 220 L480 180 Z' fill='#c0392b'/>
+        <path d='M540 300 Q650 320 700 420 L640 460 Q590 380 540 360 Z' fill='#f7c948'/>
+        <rect x='420' y='340' width='30' height='220' fill='#e67e22'/>
+        <rect x='530' y='340' width='30' height='220' fill='#e67e22'/>
+      </g>
+      <g transform='translate(230,650)'>
+        <ellipse cx='0' cy='40' rx='75' ry='40' fill='#b6b6b6'/>
+        <circle cx='-45' cy='-10' r='42' fill='#b6b6b6'/>
+        <polygon points='-70,-40 -55,-70 -40,-38' fill='#b6b6b6'/>
+        <polygon points='-30,-40 -15,-70 0,-38' fill='#b6b6b6'/>
+        <circle cx='-58' cy='-14' r='6' fill='#222'/>
+        <circle cx='-30' cy='-14' r='6' fill='#222'/>
+        <ellipse cx='-44' cy='2' rx='10' ry='6' fill='#fff'/>
+        <path d='M60 10 Q100 -20 90 -60' stroke='#b6b6b6' stroke-width='16' fill='none' stroke-linecap='round'/>
+      </g>
+      <g transform='translate(470,690)'>
+        <ellipse cx='0' cy='40' rx='95' ry='50' fill='#c9976a'/>
+        <circle cx='-60' cy='-15' r='55' fill='#c9976a'/>
+        <polygon points='-95,-55 -75,-95 -55,-52' fill='#c9976a'/>
+        <polygon points='-45,-55 -25,-95 -5,-52' fill='#c9976a'/>
+        <circle cx='-78' cy='-18' r='8' fill='#222'/>
+        <circle cx='-40' cy='-18' r='8' fill='#222'/>
+        <ellipse cx='-58' cy='4' rx='13' ry='8' fill='#fff'/>
+        <path d='M85 20 Q140 -20 120 -80' stroke='#c9976a' stroke-width='20' fill='none' stroke-linecap='round'/>
+      </g>
+      <g fill='#e74c3c'>
+        <circle cx='80' cy='800' r='16'/>
+        <circle cx='140' cy='830' r='14'/>
+      </g>
+      <g fill='#8e44ad'>
+        <circle cx='760' cy='810' r='16'/>
+        <circle cx='700' cy='840' r='14'/>
+      </g>
+      <g fill='#f1c40f'>
+        <circle cx='420' cy='850' r='14'/>
+      </g>
+    </svg>`;
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  })();
+
+  const board = document.getElementById('board');
+  const movesEl = document.getElementById('moves');
+  const timerEl = document.getElementById('timer');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const fileInput = document.getElementById('fileInput');
+  const hintBtn = document.getElementById('hintBtn');
+  const peekBtn = document.getElementById('peekBtn');
+  const fullPreview = document.getElementById('fullPreview');
+  const winOverlay = document.getElementById('win-overlay');
+  const winText = document.getElementById('winText');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+
+  const SIZE = 3;
+  const TOTAL = SIZE * SIZE;
+
+  let currentImage = DEFAULT_IMAGE;
+  let order = [];       // order[cellIndex] = originalTileIndex currently shown there
+  let selected = null;
+  let moves = 0;
+  let seconds = 0;
+  let timerHandle = null;
+  let started = false;
+  let solved = false;
+
+  function bgPosFor(tileIndex){
+    const row = Math.floor(tileIndex / SIZE);
+    const col = tileIndex % SIZE;
+    const x = (col / (SIZE - 1)) * 100;
+    const y = (row / (SIZE - 1)) * 100;
+    return `${x}% ${y}%`;
+  }
+
+  function buildBoard(){
+    board.innerHTML = '';
+    for(let i = 0; i < TOTAL; i++){
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.dataset.cell = i;
+      tile.style.backgroundImage = `url(${currentImage})`;
+      const numTag = document.createElement('span');
+      numTag.className = 'num';
+      tile.appendChild(numTag);
+      tile.addEventListener('click', () => onTileClick(i));
+      board.appendChild(tile);
+    }
+    render();
+  }
+
+  function render(){
+    const tiles = board.children;
+    for(let cell = 0; cell < TOTAL; cell++){
+      const tileIndex = order[cell];
+      const tile = tiles[cell];
+      tile.style.backgroundPosition = bgPosFor(tileIndex);
+      tile.querySelector('.num').textContent = tileIndex + 1;
+      tile.classList.toggle('selected', selected === cell);
+    }
+  }
+
+  function isSolved(){
+    return order.every((v, i) => v === i);
+  }
+
+  function shuffle(){
+    order = Array.from({length: TOTAL}, (_, i) => i);
+    do {
+      for(let i = order.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+    } while (isSolved());
+    selected = null;
+    moves = 0;
+    seconds = 0;
+    started = false;
+    solved = false;
+    updateStats();
+    stopTimer();
+    winOverlay.classList.remove('show');
+    render();
+  }
+
+  function onTileClick(cell){
+    if(solved) return;
+    if(!started){
+      started = true;
+      startTimer();
+    }
+    if(selected === null){
+      selected = cell;
+      render();
+      return;
+    }
+    if(selected === cell){
+      selected = null;
+      render();
+      return;
+    }
+    [order[selected], order[cell]] = [order[cell], order[selected]];
+    moves++;
+    selected = null;
+    updateStats();
+    render();
+    if(isSolved()){
+      solved = true;
+      stopTimer();
+      setTimeout(() => showWin(), 250);
+    }
+  }
+
+  function updateStats(){
+    movesEl.textContent = moves;
+  }
+
+  function startTimer(){
+    stopTimer();
+    timerHandle = setInterval(() => {
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      timerEl.textContent = `${m}:${s}`;
+    }, 1000);
+  }
+  function stopTimer(){
+    if(timerHandle) clearInterval(timerHandle);
+    timerHandle = null;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    timerEl.textContent = `${m}:${s}`;
+  }
+
+  function showWin(){
+    winText.textContent = `Selesai dalam ${moves} langkah dan ${timerEl.textContent} minit!`;
+    winOverlay.classList.add('show');
+  }
+
+  shuffleBtn.addEventListener('click', shuffle);
+  playAgainBtn.addEventListener('click', () => {
+    winOverlay.classList.remove('show');
+    shuffle();
+  });
+
+  hintBtn.addEventListener('click', () => {
+    board.classList.toggle('show-numbers');
+  });
+
+  let peeking = false;
+  peekBtn.addEventListener('click', () => {
+    peeking = !peeking;
+    board.style.filter = peeking ? 'none' : '';
+    if(peeking){
+      Array.from(board.children).forEach((tile, cell) => {
+        tile.style.backgroundPosition = bgPosFor(cell);
+      });
+      peekBtn.textContent = '🧩 Kembali ke Puzzle';
+    }else{
+      render();
+      peekBtn.textContent = '🔍 Lihat Gambar Asal';
+    }
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      currentImage = ev.target.result;
+      fullPreview.src = currentImage;
+      buildBoard();
+      shuffle();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  fullPreview.src = currentImage;
+  buildBoard();
+  shuffle();
+})();
+</script>
+</body>
+</html>
