@@ -198,12 +198,80 @@
     color:#8a8a8a;
     text-align:center;
   }
+
+  .picker-panel{
+    margin-bottom:16px;
+  }
+  .picker-label{
+    margin:0 0 12px;
+    font-weight:bold;
+    font-size:0.95rem;
+    text-align:center;
+  }
+  .design-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+  }
+  @media (max-width:380px){
+    .design-grid{ grid-template-columns:repeat(2,1fr); }
+  }
+  .design-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .design-option{
+    position:relative;
+    width:100%;
+    aspect-ratio:1/1;
+    border-radius:12px;
+    background-size:cover;
+    background-position:center;
+    cursor:pointer;
+    border:3px solid transparent;
+    overflow:hidden;
+    transition:transform .12s, border-color .15s, box-shadow .15s;
+  }
+  .design-option:hover{ transform:translateY(-2px); }
+  .design-option.active{
+    border-color:var(--accent);
+    box-shadow:0 4px 12px rgba(255,138,101,0.5);
+  }
+  .design-option .check{
+    position:absolute;
+    top:4px;
+    right:4px;
+    background:var(--accent);
+    color:#fff;
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    opacity:0;
+    transition:opacity .15s;
+  }
+  .design-option.active .check{ opacity:1; }
+  .design-name{
+    margin:6px 0 0;
+    text-align:center;
+    font-size:0.72rem;
+    color:#777;
+  }
 </style>
 </head>
 <body>
 
   <h1>🐾 Puzzle Kucing 3x3</h1>
   <p class="subtitle">Susun semula 9 keping gambar supaya kembali kepada gambar asal. <strong>Seret (drag)</strong> satu petak dan lepaskan di atas petak lain untuk tukar tempat.</p>
+
+  <div class="panel picker-panel">
+    <p class="picker-label">🎨 Pilih Reka Bentuk Gambar</p>
+    <div class="design-grid" id="designGrid"></div>
+  </div>
 
   <div class="panel">
     <div class="stats">
@@ -239,11 +307,42 @@
 
 <script>
 (function(){
-  const DEFAULT_IMAGE = (function(){
-    // Cute placeholder scene (cats playing in a park) drawn as inline SVG,
-    // used until the user's own photo is uploaded.
-    const svg = `
-    <svg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900'>
+  // --- Built-in default designs (drawn as inline SVG, no network needed) ---
+
+  function svgWrap(inner){
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900'>${inner}</svg>`;
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  }
+
+  function cat(tx, ty, scale, color){
+    return `
+      <g transform='translate(${tx},${ty}) scale(${scale})'>
+        <ellipse cx='0' cy='40' rx='75' ry='40' fill='${color}'/>
+        <circle cx='-45' cy='-10' r='42' fill='${color}'/>
+        <polygon points='-70,-40 -55,-70 -40,-38' fill='${color}'/>
+        <polygon points='-30,-40 -15,-70 0,-38' fill='${color}'/>
+        <circle cx='-58' cy='-14' r='6' fill='#222'/>
+        <circle cx='-30' cy='-14' r='6' fill='#222'/>
+        <ellipse cx='-44' cy='2' rx='10' ry='6' fill='#fff'/>
+        <path d='M60,10 Q100,-20 90,-60' stroke='${color}' stroke-width='16' fill='none' stroke-linecap='round'/>
+      </g>`;
+  }
+
+  function flower(cx, cy, color){
+    return `
+      <g transform='translate(${cx},${cy})'>
+        <circle cx='0' cy='-14' r='10' fill='${color}'/>
+        <circle cx='13' cy='-4' r='10' fill='${color}'/>
+        <circle cx='8' cy='12' r='10' fill='${color}'/>
+        <circle cx='-8' cy='12' r='10' fill='${color}'/>
+        <circle cx='-13' cy='-4' r='10' fill='${color}'/>
+        <circle cx='0' cy='0' r='7' fill='#fff3b0'/>
+        <rect x='-2' y='14' width='4' height='26' fill='#3a9d3a'/>
+      </g>`;
+  }
+
+  function buildPlayground(){
+    return svgWrap(`
       <defs>
         <linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'>
           <stop offset='0' stop-color='#bfe6ff'/>
@@ -303,11 +402,139 @@
       <g fill='#f1c40f'>
         <circle cx='420' cy='850' r='14'/>
       </g>
-    </svg>`;
-    return 'data:image/svg+xml;base64,' + btoa(svg);
-  })();
+    `);
+  }
+
+  function buildGarden(){
+    return svgWrap(`
+      <defs>
+        <linearGradient id='skyG' x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stop-color='#d6f5ff'/>
+          <stop offset='1' stop-color='#eafbe0'/>
+        </linearGradient>
+      </defs>
+      <rect width='900' height='900' fill='url(#skyG)'/>
+      <circle cx='150' cy='130' r='65' fill='#fff3b0'/>
+      <rect x='0' y='480' width='900' height='420' fill='#9adf7e'/>
+      <rect x='760' y='260' width='20' height='140' fill='#8b5a2b'/>
+      <circle cx='770' cy='240' r='70' fill='#5fbf60'/>
+      <rect x='60' y='300' width='18' height='120' fill='#8b5a2b'/>
+      <circle cx='69' cy='280' r='60' fill='#6fd06f'/>
+      ${flower(150,560,'#e74c3c')}
+      ${flower(230,650,'#f39c12')}
+      ${flower(310,600,'#9b59b6')}
+      ${flower(400,700,'#e91e8c')}
+      ${flower(520,560,'#3498db')}
+      ${flower(600,650,'#f1c40f')}
+      ${flower(680,600,'#e74c3c')}
+      ${flower(760,700,'#9b59b6')}
+      ${flower(220,780,'#f39c12')}
+      ${flower(500,800,'#3498db')}
+      <g transform='translate(680,380)'>
+        <ellipse cx='-10' cy='0' rx='14' ry='9' fill='#f39c12' transform='rotate(-20 -10 0)'/>
+        <ellipse cx='10' cy='0' rx='14' ry='9' fill='#f39c12' transform='rotate(20 10 0)'/>
+        <line x1='0' y1='-8' x2='0' y2='8' stroke='#333' stroke-width='3'/>
+      </g>
+      <g transform='translate(200,400) scale(0.8)'>
+        <ellipse cx='-10' cy='0' rx='14' ry='9' fill='#3498db' transform='rotate(-20 -10 0)'/>
+        <ellipse cx='10' cy='0' rx='14' ry='9' fill='#3498db' transform='rotate(20 10 0)'/>
+        <line x1='0' y1='-8' x2='0' y2='8' stroke='#333' stroke-width='3'/>
+      </g>
+      ${cat(430,620,1.3,'#e8935c')}
+    `);
+  }
+
+  function buildBeach(){
+    return svgWrap(`
+      <defs>
+        <linearGradient id='skyB' x1='0' y1='0' x2='0' y2='1'>
+          <stop offset='0' stop-color='#8ed1fc'/>
+          <stop offset='1' stop-color='#cdeeff'/>
+        </linearGradient>
+      </defs>
+      <rect width='900' height='900' fill='url(#skyB)'/>
+      <circle cx='740' cy='140' r='75' fill='#ffe27a'/>
+      <rect x='0' y='420' width='900' height='180' fill='#2b9fd6'/>
+      <g stroke='#fff' stroke-width='6' fill='none' opacity='0.6'>
+        <path d='M0 470 Q 100 450 200 470 T 400 470 T 600 470 T 800 470 T 900 470'/>
+        <path d='M0 520 Q 100 500 200 520 T 400 520 T 600 520 T 800 520 T 900 520'/>
+      </g>
+      <rect x='0' y='560' width='900' height='340' fill='#f5deb0'/>
+      <g transform='translate(220,480)'>
+        <rect x='-6' y='0' width='12' height='160' fill='#8b5a2b'/>
+        <path d='M-140,0 Q0,-110 140,0 Z' fill='#e74c3c'/>
+        <path d='M-70,-2 Q0,-70 70,-2 Z' fill='#fff'/>
+      </g>
+      <g transform='translate(560,700)'>
+        <circle r='34' fill='#fff'/>
+        <path d='M0,-34 A34,34 0 0 1 29,17 L0,0 Z' fill='#e74c3c'/>
+        <path d='M0,-34 A34,34 0 0 0 -29,17 L0,0 Z' fill='#3498db'/>
+        <path d='M-29,17 A34,34 0 0 0 29,17 L0,0 Z' fill='#f1c40f'/>
+      </g>
+      <rect x='420' y='690' width='220' height='110' rx='10' fill='#ff8a65'/>
+      <g stroke='#fff' stroke-width='10'>
+        <line x1='450' y1='690' x2='450' y2='800'/>
+        <line x1='500' y1='690' x2='500' y2='800'/>
+        <line x1='550' y1='690' x2='550' y2='800'/>
+        <line x1='600' y1='690' x2='600' y2='800'/>
+      </g>
+      ${cat(560,760,1.1,'#d9a441')}
+    `);
+  }
+
+  function buildSpace(){
+    return svgWrap(`
+      <rect width='900' height='900' fill='#0b1035'/>
+      <g fill='#fff'>
+        <circle cx='60' cy='80' r='3'/>
+        <circle cx='140' cy='200' r='2'/>
+        <circle cx='260' cy='60' r='2.5'/>
+        <circle cx='340' cy='160' r='2'/>
+        <circle cx='420' cy='90' r='3'/>
+        <circle cx='520' cy='40' r='2'/>
+        <circle cx='600' cy='140' r='2.5'/>
+        <circle cx='700' cy='70' r='2'/>
+        <circle cx='800' cy='180' r='3'/>
+        <circle cx='840' cy='300' r='2'/>
+        <circle cx='90' cy='340' r='2'/>
+        <circle cx='200' cy='420' r='2.5'/>
+        <circle cx='40' cy='500' r='2'/>
+        <circle cx='120' cy='600' r='3'/>
+        <circle cx='30' cy='700' r='2'/>
+        <circle cx='860' cy='500' r='2'/>
+        <circle cx='800' cy='620' r='2.5'/>
+        <circle cx='850' cy='740' r='2'/>
+        <circle cx='700' cy='820' r='2'/>
+        <circle cx='300' cy='830' r='2.5'/>
+      </g>
+      <circle cx='740' cy='650' r='90' fill='#e67e22'/>
+      <ellipse cx='740' cy='650' rx='150' ry='24' fill='none' stroke='#f1c40f' stroke-width='10' opacity='0.8'/>
+      <circle cx='150' cy='150' r='60' fill='#f5f3ce'/>
+      <circle cx='170' cy='130' r='10' fill='#e0ddb0'/>
+      <circle cx='140' cy='170' r='7' fill='#e0ddb0'/>
+      <g transform='translate(600,250) rotate(30)'>
+        <rect x='-20' y='-70' width='40' height='100' rx='18' fill='#ecf0f1'/>
+        <path d='M-20,-70 Q0,-110 20,-70 Z' fill='#e74c3c'/>
+        <circle cx='0' cy='-30' r='12' fill='#3498db'/>
+        <path d='M-20,20 L-38,55 L-20,45 Z' fill='#e74c3c'/>
+        <path d='M20,20 L38,55 L20,45 Z' fill='#e74c3c'/>
+        <path d='M-10,30 L0,60 L10,30 Z' fill='#f39c12'/>
+      </g>
+      <circle cx='337' cy='540' r='80' fill='#bfe9ff' opacity='0.15'/>
+      <circle cx='337' cy='540' r='80' fill='none' stroke='#9fdcff' stroke-width='8' opacity='0.85'/>
+      ${cat(400,600,1.4,'#f2f2f2')}
+    `);
+  }
+
+  const DESIGNS = [
+    { id:'playground', name:'Taman Permainan', image: buildPlayground() },
+    { id:'garden',      name:'Taman Bunga',     image: buildGarden() },
+    { id:'beach',        name:'Pantai',          image: buildBeach() },
+    { id:'space',        name:'Angkasa Lepas',   image: buildSpace() }
+  ];
 
   const board = document.getElementById('board');
+  const designGrid = document.getElementById('designGrid');
   const movesEl = document.getElementById('moves');
   const timerEl = document.getElementById('timer');
   const shuffleBtn = document.getElementById('shuffleBtn');
@@ -322,7 +549,7 @@
   const SIZE = 3;
   const TOTAL = SIZE * SIZE;
 
-  let currentImage = DEFAULT_IMAGE;
+  let currentImage = DESIGNS[0].image;
   let order = [];       // order[cellIndex] = originalTileIndex currently shown there
   let moves = 0;
   let seconds = 0;
@@ -526,11 +753,62 @@
       fullPreview.src = currentImage;
       buildBoard();
       shuffle();
+      updateActiveDesign();
     };
     reader.readAsDataURL(file);
   });
 
+  // --- Default design picker ---
+
+  function renderDesignPicker(){
+    designGrid.innerHTML = '';
+    DESIGNS.forEach((d) => {
+      const item = document.createElement('div');
+      item.className = 'design-item';
+
+      const opt = document.createElement('div');
+      opt.className = 'design-option';
+      opt.style.backgroundImage = `url(${d.image})`;
+      opt.dataset.id = d.id;
+      opt.title = d.name;
+      opt.setAttribute('role', 'button');
+      opt.setAttribute('aria-label', `Pilih reka bentuk ${d.name}`);
+
+      const check = document.createElement('span');
+      check.className = 'check';
+      check.textContent = '✓';
+      opt.appendChild(check);
+      opt.addEventListener('click', () => selectDesign(d));
+
+      const label = document.createElement('p');
+      label.className = 'design-name';
+      label.textContent = d.name;
+
+      item.appendChild(opt);
+      item.appendChild(label);
+      designGrid.appendChild(item);
+    });
+    updateActiveDesign();
+  }
+
+  function updateActiveDesign(){
+    Array.from(designGrid.children).forEach((item) => {
+      const opt = item.querySelector('.design-option');
+      const design = DESIGNS.find(d => d.id === opt.dataset.id);
+      opt.classList.toggle('active', currentImage === design.image);
+    });
+  }
+
+  function selectDesign(d){
+    currentImage = d.image;
+    fullPreview.src = currentImage;
+    buildBoard();
+    shuffle();
+    updateActiveDesign();
+  }
+
   fullPreview.src = currentImage;
+  renderDesignPicker();
   buildBoard();
   shuffle();
 })();
