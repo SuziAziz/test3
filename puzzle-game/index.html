@@ -306,6 +306,21 @@
 
 <script>
 (function(){
+  // =====================================================================
+  // TUKAR 4 PAUTAN GAMBAR ANDA DI SINI (pautan terus ke fail imej, cth.
+  // https://.../gambar.jpg — bukan pautan ke halaman/laman perkongsian).
+  // Biarkan url kosong ('') untuk kekalkan reka bentuk lukisan lalai bagi
+  // slot berkenaan. Gambar elok berbentuk segi empat sama (1:1) supaya
+  // tidak kelihatan tegang/terpotong ganjil apabila dipotong 3x3.
+  // =====================================================================
+  const CUSTOM_IMAGE_URLS = [
+    { name: 'Taman Permainan', url: '' },
+    { name: 'Taman Bunga',     url: '' },
+    { name: 'Pantai',          url: '' },
+    { name: 'Angkasa Lepas',   url: '' }
+  ];
+  // =====================================================================
+
   // --- Built-in default designs (drawn as inline SVG, no network needed) ---
 
   function svgWrap(inner){
@@ -525,12 +540,32 @@
     `);
   }
 
-  const DESIGNS = [
-    { id:'playground', name:'Taman Permainan', image: buildPlayground() },
-    { id:'garden',      name:'Taman Bunga',     image: buildGarden() },
-    { id:'beach',        name:'Pantai',          image: buildBeach() },
-    { id:'space',        name:'Angkasa Lepas',   image: buildSpace() }
-  ];
+  const FALLBACK_BUILDERS = [buildPlayground, buildGarden, buildBeach, buildSpace];
+  const FALLBACK_IDS = ['playground', 'garden', 'beach', 'space'];
+
+  const DESIGNS = CUSTOM_IMAGE_URLS.map((d, i) => {
+    const url = (d.url || '').trim();
+    return {
+      id: FALLBACK_IDS[i],
+      name: d.name,
+      image: url || FALLBACK_BUILDERS[i]()
+    };
+  });
+
+  // If a custom URL is broken/unreachable, quietly fall back to the
+  // built-in drawing for that slot instead of showing a blank tile.
+  DESIGNS.forEach((design, i) => {
+    const url = (CUSTOM_IMAGE_URLS[i].url || '').trim();
+    if(!url) return;
+    const probe = new Image();
+    probe.onerror = () => {
+      const wasActive = currentImage === design.image;
+      design.image = FALLBACK_BUILDERS[i]();
+      renderDesignPicker();
+      if(wasActive) selectDesign(design);
+    };
+    probe.src = url;
+  });
 
   const board = document.getElementById('board');
   const designGrid = document.getElementById('designGrid');
