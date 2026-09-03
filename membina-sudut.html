@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Membina Sudut &amp; Pembahagi Dua Sama Sudut — Matematik Tingkatan 1</title>
+<style>
+  :root{
+    --bg:#f3f4f6;
+    --panel:#ffffff;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --accent:#7c3aed;
+    --accent-soft:#ede9fe;
+    --amber:#d97706;
+    --green:#16a34a;
+    --border:#e5e7eb;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:linear-gradient(180deg,#f5f3ff,#f8fafc 320px);
+    color:var(--ink);
+    padding:24px;
+  }
+  .app{ max-width:1080px; margin:0 auto; }
+  header.top{ text-align:center; margin-bottom:20px; }
+  header.top .badge{
+    display:inline-block;
+    background:#fde68a;
+    color:#78350f;
+    font-weight:800;
+    font-size:0.75rem;
+    letter-spacing:.04em;
+    padding:4px 12px;
+    border-radius:999px;
+    margin-bottom:8px;
+  }
+  header.top h1{ margin:0 0 6px; font-size:1.6rem; color:#4c1d95; }
+  header.top p{ margin:0; color:var(--muted); font-size:0.95rem; }
+  .tabs{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .tab-btn{
+    background:var(--panel);
+    border:2px solid var(--border);
+    border-radius:12px;
+    padding:12px 14px;
+    text-align:left;
+    cursor:pointer;
+    font-size:0.9rem;
+    font-weight:600;
+    color:var(--ink);
+    transition:border-color .15s, background .15s, transform .1s;
+  }
+  .tab-btn .num{
+    display:inline-block; width:22px;height:22px; line-height:22px;
+    text-align:center; border-radius:50%;
+    background:var(--accent-soft); color:var(--accent);
+    font-size:0.8rem; margin-right:8px;
+  }
+  .tab-btn:hover{ transform:translateY(-1px); border-color:#ddd6fe; }
+  .tab-btn.active{ border-color:var(--accent); background:var(--accent-soft); }
+  .card{
+    background:var(--panel);
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+    padding:20px;
+  }
+  .topic-title{ margin:0 0 4px; font-size:1.2rem; color:#111827; }
+  .topic-goal{ margin:0 0 16px; color:var(--muted); font-size:0.9rem; }
+  .layout{ display:grid; grid-template-columns:1.35fr 1fr; gap:20px; }
+  @media (max-width:800px){ .layout{ grid-template-columns:1fr; } }
+  .canvas-wrap{ background:#fff; border:1px solid var(--border); border-radius:10px; padding:8px; }
+  canvas{ width:100%; height:auto; display:block; border-radius:6px; background:#ffffff; }
+  .controls{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+  .controls .btns{ display:flex; gap:8px; }
+  button.ctrl{
+    border:none; padding:9px 16px; border-radius:8px;
+    font-size:0.85rem; font-weight:600; cursor:pointer;
+    background:var(--accent); color:#fff;
+  }
+  button.ctrl.secondary{ background:var(--accent-soft); color:var(--accent); }
+  button.ctrl:disabled{ opacity:0.4; cursor:not-allowed; }
+  .dots{ display:flex; gap:6px; }
+  .dots span{ width:9px;height:9px;border-radius:50%; background:var(--border); display:inline-block; }
+  .dots span.on{ background:var(--accent); }
+  .legend{ display:flex; flex-wrap:wrap; gap:12px; margin-top:10px; font-size:0.75rem; color:var(--muted); }
+  .legend .sw{ display:inline-block; width:16px; height:0; border-top-width:3px; border-top-style:solid; margin-right:4px; vertical-align:middle; }
+  .explain{ display:flex; flex-direction:column; gap:12px; }
+  .step-box{
+    background:#f8fafc; border:1px solid var(--border); border-left:4px solid var(--accent);
+    border-radius:10px; padding:14px 16px;
+  }
+  .step-box h3{ margin:0 0 6px; font-size:0.95rem; color:var(--accent); }
+  .step-box p{ margin:0; font-size:0.9rem; line-height:1.5; }
+  .rationale{ background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:14px 16px; }
+  .rationale h3{ margin:0 0 6px; font-size:0.85rem; color:var(--amber); }
+  .rationale p{ margin:0; font-size:0.87rem; line-height:1.5; color:#78350f; }
+  .conclusion{ background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:14px 16px; display:none; }
+  .conclusion.show{ display:block; }
+  .conclusion h3{ margin:0 0 6px; font-size:0.85rem; color:var(--green); }
+  .conclusion p{ margin:0; font-size:0.87rem; line-height:1.5; color:#065f46; }
+  .step-list{ font-size:0.8rem; color:var(--muted); }
+  .step-list ol{ margin:6px 0 0; padding-left:18px; }
+  .step-list li{ margin-bottom:3px; }
+  .step-list li.current{ color:var(--accent); font-weight:700; }
+  footer.note{ text-align:center; color:var(--muted); font-size:0.75rem; margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <span class="badge">STANDARD PEMBELAJARAN</span>
+    <h1>Membina Sudut &amp; Pembahagi Dua Sama Sudut</h1>
+    <p>Matematik KSSM Tingkatan 1 &nbsp;•&nbsp; Membina sudut dan pembahagi dua sama sudut serta menerangkan rasional langkah-langkah pembinaan</p>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <h2 class="topic-title" id="topicTitle"></h2>
+    <p class="topic-goal" id="topicGoal"></p>
+
+    <div class="layout">
+      <div>
+        <div class="canvas-wrap">
+          <canvas id="stage" width="700" height="460"></canvas>
+        </div>
+        <div class="controls">
+          <div class="btns">
+            <button class="ctrl secondary" id="prevBtn">◀ Sebelum</button>
+            <button class="ctrl" id="nextBtn">Seterus ▶</button>
+            <button class="ctrl secondary" id="resetBtn">Main Semula</button>
+          </div>
+          <div class="dots" id="dots"></div>
+        </div>
+        <div class="legend">
+          <span><span class="sw" style="border-color:#111827"></span>Garis / titik diberi</span>
+          <span><span class="sw" style="border-color:#d97706;border-top-style:dashed"></span>Lengkok kompas</span>
+          <span><span class="sw" style="border-color:#2563eb"></span>Garis pembinaan</span>
+          <span><span class="sw" style="border-color:#16a34a"></span>Hasil akhir</span>
+        </div>
+      </div>
+
+      <div class="explain">
+        <div class="step-box">
+          <h3 id="stepTitle">Langkah 1</h3>
+          <p id="stepText"></p>
+        </div>
+        <div class="rationale">
+          <h3>Rasional / Sebab</h3>
+          <p id="stepRationale"></p>
+        </div>
+        <div class="conclusion" id="conclusionBox">
+          <h3>Kesimpulan</h3>
+          <p id="conclusionText"></p>
+        </div>
+        <div class="step-list">
+          <strong>Senarai langkah:</strong>
+          <ol id="stepList"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="note">Klik "Seterus" untuk melihat pembinaan dibina langkah demi langkah, lengkap dengan penerangan rasional geometri.</footer>
+</div>
+
+<script>
+/* ---------- geometry helpers ---------- */
+function pt(x,y){ return {x,y}; }
+function sub(a,b){ return pt(a.x-b.x, a.y-b.y); }
+function add(a,b){ return pt(a.x+b.x, a.y+b.y); }
+function scaleV(v,s){ return pt(v.x*s, v.y*s); }
+function dist(a,b){ return Math.hypot(b.x-a.x, b.y-a.y); }
+function normalize(v){ const l=Math.hypot(v.x,v.y)||1; return pt(v.x/l, v.y/l); }
+function mid(a,b){ return pt((a.x+b.x)/2,(a.y+b.y)/2); }
+function dirAt(origin,angleDeg,len){ const r=angleDeg*Math.PI/180; return add(origin, pt(Math.cos(r)*len, Math.sin(r)*len)); }
+
+function drawGrid(ctx,w,h){
+  ctx.save();
+  ctx.strokeStyle="#eef1f6";
+  ctx.lineWidth=1;
+  for(let x=0;x<=w;x+=20){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for(let y=0;y<=h;y+=20){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawPoint(ctx,p,label,color,dx,dy){
+  color = color||"#111827"; dx = dx===undefined?8:dx; dy=dy===undefined?-8:dy;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,4.2,0,Math.PI*2);
+  ctx.fillStyle=color;
+  ctx.fill();
+  if(label){
+    ctx.fillStyle=color;
+    ctx.font="700 15px Segoe UI, sans-serif";
+    ctx.fillText(label, p.x+dx, p.y+dy);
+  }
+}
+
+function drawSegment(ctx,p1,p2,opts){
+  opts=opts||{};
+  ctx.save();
+  ctx.strokeStyle=opts.color||"#111827";
+  ctx.lineWidth=opts.width||2;
+  ctx.setLineDash(opts.dash||[]);
+  ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(p1.x,p1.y);
+  ctx.lineTo(p2.x,p2.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function normAngle(a){ a = a % (2*Math.PI); if(a<0) a += 2*Math.PI; return a; }
+
+function arcRangeThrough(center,p1,p2,hint,pad){
+  pad = pad===undefined?0.28:pad;
+  const a1=normAngle(Math.atan2(p1.y-center.y,p1.x-center.x));
+  const a2=normAngle(Math.atan2(p2.y-center.y,p2.x-center.x));
+  const h =normAngle(Math.atan2(hint.y-center.y,hint.x-center.x));
+  function within(s,e,a){ let ee=e; if(ee<s) ee+=2*Math.PI; let aa=a; if(aa<s) aa+=2*Math.PI; return aa>=s && aa<=ee; }
+  let start,end;
+  if(within(a1,a2,h)){ start=a1; end=a2; if(end<start) end+=2*Math.PI; }
+  else { start=a2; end=a1; if(end<start) end+=2*Math.PI; }
+  return {start:start-pad, end:end+pad};
+}
+
+function drawArc(ctx,center,r,startAngle,endAngle,opts){
+  opts=opts||{};
+  ctx.save();
+  ctx.strokeStyle=opts.color||"#d97706";
+  ctx.lineWidth=opts.width||1.6;
+  ctx.setLineDash(opts.dash||[6,4]);
+  ctx.beginPath();
+  ctx.arc(center.x,center.y,r,startAngle,endAngle,false);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawArcThrough(ctx,center,r,p1,p2,hint,opts){
+  const rg = arcRangeThrough(center,p1,p2,hint, opts&&opts.pad);
+  drawArc(ctx,center,r,rg.start,rg.end,opts);
+}
+
+function drawArcAround(ctx,center,r,target,pad,opts){
+  pad = pad===undefined?0.35:pad;
+  const a = Math.atan2(target.y-center.y,target.x-center.x);
+  drawArc(ctx,center,r,a-pad,a+pad,opts);
+}
+
+function drawRightAngle(ctx,corner,dir1,dir2,size,color){
+  size = size||13; color = color||"#111827";
+  const p1=add(corner,scaleV(dir1,size));
+  const p2=add(corner,scaleV(dir2,size));
+  const p3=add(p1,scaleV(dir2,size));
+  ctx.save();
+  ctx.strokeStyle=color; ctx.lineWidth=1.5; ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(p1.x,p1.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p2.x,p2.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTick(ctx,p1,p2,color){
+  color = color||"#111827";
+  const m = mid(p1,p2);
+  const dir = normalize(sub(p2,p1));
+  const perp = pt(-dir.y,dir.x);
+  drawSegment(ctx, add(m,scaleV(perp,7)), add(m,scaleV(perp,-7)), {color,width:2});
+}
+
+/* small arc + tick to mark two angles as equal ("sama besar") */
+function drawAngleMark(ctx,vertex,r,p1,p2,hint,color){
+  color = color||"#16a34a";
+  drawArcThrough(ctx,vertex,r,p1,p2,hint,{color,width:1.8,dash:[]});
+  const a1=Math.atan2(p1.y-vertex.y,p1.x-vertex.x);
+  const a2=Math.atan2(p2.y-vertex.y,p2.x-vertex.x);
+  let am=(a1+a2)/2;
+  // ensure midpoint angle is the one closer to hint direction
+  const ah=Math.atan2(hint.y-vertex.y,hint.x-vertex.x);
+  if(Math.abs(normAngle(am)-normAngle(ah))>Math.PI/2){ am = am+Math.PI; }
+  const tp = add(vertex, pt(Math.cos(am)*r, Math.sin(am)*r));
+  const perp = pt(-Math.sin(am),Math.cos(am));
+  drawSegment(ctx, add(tp,scaleV(perp,5)), add(tp,scaleV(perp,-5)), {color,width:2});
+}
+
+const W=700,H=460;
+
+/* ================= TOPIC A : membina sudut 60 darjah ================= */
+const A1_O = pt(150,350);
+const A1_E = pt(600,350);
+const A1_r = 180;
+const A1_A = add(A1_O, pt(A1_r,0));
+const A1_B = dirAt(A1_O,-60,A1_r);            // 60deg above horizontal (canvas y-down => negative)
+const A1_Bext = dirAt(A1_O,-60,A1_r+60);       // extended a bit for drawing the ray
+
+const topicA = {
+  key:"sudut60",
+  navLabel:"Sudut 60°",
+  title:"(i) Membina Sudut 60°",
+  goal:"Membina sudut tepat 60° hanya dengan menggunakan kompas dan pembaris, tanpa jangka sudut.",
+  conclusion:"OA = OB = AB kerana ketiga-tiganya ialah jejari kompas yang sama. Segitiga OAB itu segitiga sama sisi, dan setiap sudut segitiga sama sisi ialah 60°. Justeru sudut AOB yang terbentuk ialah tepat 60°.",
+  steps:[
+    { title:"Langkah 1", text:"Lukis satu sinar dari titik O. Sinar ini menjadi satu lengan bagi sudut 60° yang hendak dibina.",
+      rationale:"O ialah bucu (vertex) sudut yang akan dibina.",
+      draw(ctx){ drawSegment(ctx,A1_O,A1_E,{color:"#111827",width:2.2}); drawPoint(ctx,A1_O,"O"); } },
+    { title:"Langkah 2", text:"Pusatkan kompas di O dengan sebarang jejari, lukis satu lengkok memotong sinar pada titik A.",
+      rationale:"OA kini ditetapkan sebagai jejari kompas — nilai ini akan digunakan lagi tanpa diubah.",
+      draw(ctx){ drawSegment(ctx,A1_O,A1_E,{color:"#111827",width:2.2}); drawPoint(ctx,A1_O,"O");
+                 drawArcAround(ctx,A1_O,A1_r,A1_A,0.5,{color:"#d97706"}); drawPoint(ctx,A1_A,"A"); } },
+    { title:"Langkah 3", text:"Tanpa mengubah lebar kompas, pusatkan di A dan lukis satu lengkok memotong lengkok pertama pada titik B.",
+      rationale:"Jejari yang sama (AB = OA) memastikan segitiga OAB mempunyai tiga sisi sama panjang: OA = OB = AB.",
+      draw(ctx){ drawSegment(ctx,A1_O,A1_E,{color:"#111827",width:2.2}); drawPoint(ctx,A1_O,"O");
+                 drawArcAround(ctx,A1_O,A1_r,A1_A,0.55,{color:"#d97706"}); drawPoint(ctx,A1_A,"A");
+                 drawArcAround(ctx,A1_A,A1_r,A1_B,0.55,{color:"#d97706"}); drawPoint(ctx,A1_B,"B"); } },
+    { title:"Langkah 4", text:"Gunakan pembaris untuk sambungkan O ke B. Sudut AOB yang terbentuk ialah 60°.",
+      rationale:"Kerana OA = OB = AB (sisi sama), segitiga OAB ialah segitiga sama sisi. Sifat segitiga sama sisi: ketiga-tiga sudutnya sama besar dan berjumlah 180°, maka setiap sudut = 60°.",
+      draw(ctx){ drawSegment(ctx,A1_O,A1_E,{color:"#111827",width:2.2}); drawPoint(ctx,A1_O,"O");
+                 drawArcAround(ctx,A1_O,A1_r,A1_A,0.55,{color:"#d97706",dash:[4,3]}); drawPoint(ctx,A1_A,"A");
+                 drawArcAround(ctx,A1_A,A1_r,A1_B,0.55,{color:"#d97706",dash:[4,3]});
+                 drawSegment(ctx,A1_O,A1_Bext,{color:"#16a34a",width:3.2});
+                 drawPoint(ctx,A1_B,"B");
+                 drawTick(ctx,A1_O,A1_A,"#111827"); drawTick(ctx,A1_A,A1_B,"#111827"); drawTick(ctx,A1_O,A1_B,"#111827");
+                 ctx.font="italic 13px Segoe UI"; ctx.fillStyle="#16a34a"; ctx.fillText("60°",A1_O.x+38,A1_O.y-16); } }
+  ]
+};
+
+/* ================= TOPIC B : membina sudut 90 darjah pada satu titik di garis ================= */
+const B_Lstart=pt(80,230), B_Lend=pt(620,230);
+const B_O = pt(350,230);
+const B_r1 = 150;
+const B_A = pt(B_O.x-B_r1,230), B_B = pt(B_O.x+B_r1,230);
+const B_r2 = 180;
+const B_half = dist(B_A,B_B)/2;
+const B_h = Math.sqrt(B_r2*B_r2 - B_half*B_half);
+const B_C = pt(B_O.x, B_O.y - B_h);
+
+const topicB = {
+  key:"sudut90",
+  navLabel:"Sudut 90°",
+  title:"(ii) Membina Sudut 90° pada Satu Titik di Atas Garis Lurus",
+  goal:"Membina sudut tepat (90°) di titik O yang terletak di atas garis lurus, menggunakan kompas dan pembaris.",
+  conclusion:"OA = OB (jejari sama dari O) bermakna O ialah titik tengah AB. CA = CB (jejari sama dari A dan B) bermakna C terletak pada pembahagi dua sama serenjang bagi AB. Oleh itu garis OC ialah pembahagi dua sama serenjang bagi AB, iaitu OC ⊥ AB — menghasilkan sudut 90° di O.",
+  steps:[
+    { title:"Langkah 1", text:"Diberi garis lurus dan titik O di atasnya. Sudut 90° akan dibina di O.",
+      rationale:"O ialah bucu sudut tegak yang hendak dibina.",
+      draw(ctx){ drawSegment(ctx,B_Lstart,B_Lend,{color:"#111827",width:2.2}); drawPoint(ctx,B_O,"O",'#111827',8,18); } },
+    { title:"Langkah 2", text:"Pusatkan kompas di O, lukis satu lengkok memotong garis pada dua titik, A dan B (satu di setiap belah O).",
+      rationale:"Kerana A dan B berada pada lengkok yang sama berpusat O, maka OA = OB — O ialah titik tengah AB.",
+      draw(ctx){ drawSegment(ctx,B_Lstart,B_Lend,{color:"#111827",width:2.2});
+                 drawArcThrough(ctx,B_O,B_r1,B_A,B_B,pt(B_O.x,B_O.y-B_r1),{color:"#d97706"});
+                 drawPoint(ctx,B_O,"O",'#111827',8,18); drawPoint(ctx,B_A,"A"); drawPoint(ctx,B_B,"B"); } },
+    { title:"Langkah 3", text:"Dengan jejari yang lebih besar (dan SAMA untuk kedua-duanya), lukis satu lengkok dari A dan satu lagi dari B di atas garis, bersilang pada titik C.",
+      rationale:"CA = CB kerana kedua-dua lengkok mempunyai jejari yang sama.",
+      draw(ctx){ drawSegment(ctx,B_Lstart,B_Lend,{color:"#111827",width:2.2});
+                 drawArcThrough(ctx,B_O,B_r1,B_A,B_B,pt(B_O.x,B_O.y-B_r1),{color:"#d97706",dash:[4,3]});
+                 drawPoint(ctx,B_O,"O",'#111827',8,18); drawPoint(ctx,B_A,"A"); drawPoint(ctx,B_B,"B");
+                 drawArcAround(ctx,B_A,B_r2,B_C,0.5,{color:"#d97706"});
+                 drawArcAround(ctx,B_B,B_r2,B_C,0.5,{color:"#d97706"});
+                 drawPoint(ctx,B_C,"C",'#111827',8,-10); } },
+    { title:"Langkah 4", text:"Gunakan pembaris untuk sambungkan O ke C. Sudut AOC (dan sudut BOC) ialah 90°.",
+      rationale:"OA = OB dan CA = CB bermakna baris OC ialah pembahagi dua sama serenjang bagi AB. Justeru OC ⊥ garis asal — sudut yang terbentuk di O ialah tepat 90°.",
+      draw(ctx){ drawSegment(ctx,B_Lstart,B_Lend,{color:"#111827",width:2.2});
+                 drawArcThrough(ctx,B_O,B_r1,B_A,B_B,pt(B_O.x,B_O.y-B_r1),{color:"#d97706",dash:[4,3]});
+                 drawArcAround(ctx,B_A,B_r2,B_C,0.5,{color:"#d97706",dash:[4,3]});
+                 drawArcAround(ctx,B_B,B_r2,B_C,0.5,{color:"#d97706",dash:[4,3]});
+                 drawSegment(ctx,B_O,B_C,{color:"#16a34a",width:3.2});
+                 drawPoint(ctx,B_O,"O",'#111827',8,18); drawPoint(ctx,B_A,"A"); drawPoint(ctx,B_B,"B"); drawPoint(ctx,B_C,"C",'#111827',8,-10);
+                 drawRightAngle(ctx,B_O, pt(1,0), pt(0,-1), 13, "#111827"); } }
+  ]
+};
+
+/* ================= TOPIC C : menyalin sudut yang diberi ================= */
+const C_A = pt(150,350);
+const C_Bdir = 0;         // horizontal ray direction (deg)
+const C_Cdeg = -50;       // second ray at 50 deg above horizontal
+const C_Blen = 260, C_Clen=200;
+const C_B = dirAt(C_A,C_Bdir,C_Blen);
+const C_C = dirAt(C_A,C_Cdeg,C_Clen);
+const C_P = pt(150,110);
+const C_Qdir = 0;
+const C_Q = dirAt(C_P,C_Qdir,260);
+const C_r = 100;
+const C_X = dirAt(C_A,C_Bdir,C_r);
+const C_Y = dirAt(C_A,C_Cdeg,C_r);
+const C_Xp = dirAt(C_P,C_Qdir,C_r);
+const C_chord = dist(C_X,C_Y);
+const C_Yp = dirAt(C_P,C_Cdeg,C_r);
+const C_hintA = dirAt(C_A,C_Cdeg/2,C_r);
+const C_hintP = dirAt(C_P,C_Cdeg/2,C_r);
+const C_YpExt = dirAt(C_P,C_Cdeg,C_r+70);
+
+const topicC = {
+  key:"salin",
+  navLabel:"Menyalin Sudut",
+  title:"(iii) Menyalin Sudut yang Diberi",
+  goal:"Membina satu sudut di titik P (pada sinar PQ) yang sama besar dengan sudut BAC yang diberi, tanpa menggunakan jangka sudut.",
+  conclusion:"Segitiga AXY dan PX'Y' adalah kongruen (SSS): AX = PX' = r, AY = PY' = r, dan XY = X'Y' (disalin dengan kompas). Maka sudut XAY = sudut X'PY'. Oleh itu sudut QPY' yang dibina sama besar dengan sudut BAC yang diberi.",
+  steps:[
+    { title:"Langkah 1", text:"Diberi sudut BAC dan satu sinar berasingan PQ. Bina di P satu sudut yang sama besar dengan sudut BAC.",
+      rationale:"Matlamat: hasilkan sudut QPY yang sama besar dengan sudut BAC tanpa mengukur menggunakan jangka sudut.",
+      draw(ctx){ drawSegment(ctx,C_A,C_B,{color:"#111827",width:2.2}); drawSegment(ctx,C_A,C_C,{color:"#111827",width:2.2});
+                 drawPoint(ctx,C_A,"A"); drawPoint(ctx,C_B,"B"); drawPoint(ctx,C_C,"C");
+                 drawSegment(ctx,C_P,C_Q,{color:"#2563eb",width:2}); drawPoint(ctx,C_P,"P"); drawPoint(ctx,C_Q,"Q"); } },
+    { title:"Langkah 2", text:"Pusatkan kompas di A dengan sebarang jejari r; lukis lengkok memotong AB pada X dan AC pada Y.",
+      rationale:"AX = AY = r — dua titik ini menentukan saiz sudut BAC.",
+      draw(ctx){ drawSegment(ctx,C_A,C_B,{color:"#111827",width:2.2}); drawSegment(ctx,C_A,C_C,{color:"#111827",width:2.2});
+                 drawPoint(ctx,C_A,"A");
+                 drawSegment(ctx,C_P,C_Q,{color:"#2563eb",width:2}); drawPoint(ctx,C_P,"P"); drawPoint(ctx,C_Q,"Q");
+                 drawArcThrough(ctx,C_A,C_r,C_X,C_Y,C_hintA,{color:"#d97706"});
+                 drawPoint(ctx,C_X,"X",'#111827',10,4); drawPoint(ctx,C_Y,"Y",'#111827',-6,-10); } },
+    { title:"Langkah 3", text:"Dengan jejari yang SAMA (r), pusatkan kompas di P dan lukis lengkok memotong PQ pada X'.",
+      rationale:"PX' = r = AX supaya lengan sudut baharu di P sepadan dengan lengan sudut di A.",
+      draw(ctx){ drawSegment(ctx,C_A,C_B,{color:"#111827",width:2.2}); drawSegment(ctx,C_A,C_C,{color:"#111827",width:2.2});
+                 drawPoint(ctx,C_A,"A");
+                 drawArcThrough(ctx,C_A,C_r,C_X,C_Y,C_hintA,{color:"#d97706",dash:[4,3]});
+                 drawPoint(ctx,C_X,"X",'#111827',10,4); drawPoint(ctx,C_Y,"Y",'#111827',-6,-10);
+                 drawSegment(ctx,C_P,C_Q,{color:"#2563eb",width:2}); drawPoint(ctx,C_P,"P"); drawPoint(ctx,C_Q,"Q");
+                 drawArcAround(ctx,C_P,C_r,C_Xp,0.55,{color:"#d97706"}); drawPoint(ctx,C_Xp,"X'",'#111827',10,4); } },
+    { title:"Langkah 4", text:"Ukur jarak XY dengan kompas. Pusatkan kompas di X' dengan lebar = XY, lukis lengkok kecil bersilang dengan lengkok di P — namakan persilangan Y'.",
+      rationale:"X'Y' = XY memastikan segitiga PX'Y' kongruen dengan segitiga AXY (SSS), justeru sudut di P sama besar dengan sudut di A.",
+      draw(ctx){ drawSegment(ctx,C_A,C_B,{color:"#111827",width:2.2}); drawSegment(ctx,C_A,C_C,{color:"#111827",width:2.2});
+                 drawPoint(ctx,C_A,"A");
+                 drawArcThrough(ctx,C_A,C_r,C_X,C_Y,C_hintA,{color:"#d97706",dash:[4,3]});
+                 drawPoint(ctx,C_X,"X",'#111827',10,4); drawPoint(ctx,C_Y,"Y",'#111827',-6,-10);
+                 drawSegment(ctx,C_P,C_Q,{color:"#2563eb",width:2}); drawPoint(ctx,C_P,"P"); drawPoint(ctx,C_Q,"Q");
+                 drawArcAround(ctx,C_P,C_r,C_hintP,0.55,{color:"#d97706",dash:[4,3]}); drawPoint(ctx,C_Xp,"X'",'#111827',10,4);
+                 drawArcAround(ctx,C_Xp,C_chord,C_Yp,0.3,{color:"#d97706"}); drawPoint(ctx,C_Yp,"Y'",'#111827',-4,-12); } },
+    { title:"Langkah 5", text:"Sambungkan P ke Y' menggunakan pembaris. Sudut QPY' yang terbentuk sama besar dengan sudut BAC.",
+      rationale:"Segitiga AXY ≅ segitiga PX'Y' (SSS), maka sudut XAY = sudut X'PY'. Sudut BAC berjaya disalin ke P tanpa jangka sudut.",
+      draw(ctx){ drawSegment(ctx,C_A,C_B,{color:"#111827",width:2.2}); drawSegment(ctx,C_A,C_C,{color:"#111827",width:2.2});
+                 drawPoint(ctx,C_A,"A"); drawPoint(ctx,C_B,"B"); drawPoint(ctx,C_C,"C");
+                 drawArcThrough(ctx,C_A,C_r,C_X,C_Y,C_hintA,{color:"#d97706",dash:[3,4]});
+                 drawSegment(ctx,C_P,C_Q,{color:"#2563eb",width:2}); drawPoint(ctx,C_P,"P"); drawPoint(ctx,C_Q,"Q");
+                 drawArcAround(ctx,C_P,C_r,C_hintP,0.55,{color:"#d97706",dash:[3,4]});
+                 drawSegment(ctx,C_P,C_YpExt,{color:"#16a34a",width:3.2});
+                 drawPoint(ctx,C_Yp,"Y'",'#111827',-4,-12);
+                 drawAngleMark(ctx,C_A,60,C_B,C_C,C_hintA,"#16a34a");
+                 drawAngleMark(ctx,C_P,60,C_Q,C_YpExt,C_hintP,"#16a34a"); } }
+  ]
+};
+
+/* ================= TOPIC D : pembahagi dua sama sudut ================= */
+const D_O = pt(300,380);
+const D_Adeg = 0, D_Bdeg=-70;
+const D_Alen=280, D_Blen=250;
+const D_A = dirAt(D_O,D_Adeg,D_Alen);
+const D_B = dirAt(D_O,D_Bdeg,D_Blen);
+const D_r = 160;
+const D_X = dirAt(D_O,D_Adeg,D_r);
+const D_Y = dirAt(D_O,D_Bdeg,D_r);
+const D_r2 = 140;
+// circle-circle intersection (X,r2) & (Y,r2) — take the point farther from O (outer intersection)
+const D_dXY = dist(D_X,D_Y);
+const D_aHalf = D_dXY/2;
+const D_hInt = Math.sqrt(Math.max(D_r2*D_r2 - D_aHalf*D_aHalf,0));
+const D_midXY = mid(D_X,D_Y);
+const D_dirXY = normalize(sub(D_Y,D_X));
+const D_perpXY = pt(-D_dirXY.y, D_dirXY.x);
+const D_Zcand1 = add(D_midXY, scaleV(D_perpXY, D_hInt));
+const D_Zcand2 = add(D_midXY, scaleV(D_perpXY, -D_hInt));
+const D_Z = dist(D_O,D_Zcand1) > dist(D_O,D_Zcand2) ? D_Zcand1 : D_Zcand2;
+const D_Zext = add(D_O, scaleV(normalize(sub(D_Z,D_O)), dist(D_O,D_Z)+50));
+const D_hintBisector = dirAt(D_O,(D_Adeg+D_Bdeg)/2,D_r);
+
+const topicD = {
+  key:"bahagisudut",
+  navLabel:"Pembahagi Dua Sama Sudut",
+  title:"(iv) Pembahagi Dua Sama Sudut",
+  goal:"Membina garis yang membahagi dua sama sudut AOB yang diberi, menggunakan kompas dan pembaris sahaja.",
+  conclusion:"OX = OY (jejari sama dari O) dan XZ = YZ (jejari sama dari X dan Y), dengan OZ sebagai sisi sepunya. Segitiga OXZ dan OYZ kongruen (SSS), maka sudut XOZ = sudut YOZ. Justeru OZ ialah pembahagi dua sama sudut AOB.",
+  steps:[
+    { title:"Langkah 1", text:"Diberi sudut AOB yang hendak dibahagi dua sama besar.",
+      rationale:"O ialah bucu sudut; OA dan OB ialah dua lengan sudut yang diberi.",
+      draw(ctx){ drawSegment(ctx,D_O,D_A,{color:"#111827",width:2.2}); drawSegment(ctx,D_O,D_B,{color:"#111827",width:2.2});
+                 drawPoint(ctx,D_O,"O",'#111827',-18,14); drawPoint(ctx,D_A,"A"); drawPoint(ctx,D_B,"B",'#111827',6,-10); } },
+    { title:"Langkah 2", text:"Pusatkan kompas di O, lukis satu lengkok memotong kedua-dua lengan sudut pada titik X dan Y.",
+      rationale:"OX = OY kerana kedua-dua titik berada pada lengkok yang sama berpusat O.",
+      draw(ctx){ drawSegment(ctx,D_O,D_A,{color:"#111827",width:2.2}); drawSegment(ctx,D_O,D_B,{color:"#111827",width:2.2});
+                 drawPoint(ctx,D_O,"O",'#111827',-18,14);
+                 drawArcThrough(ctx,D_O,D_r,D_X,D_Y,D_hintBisector,{color:"#d97706"});
+                 drawPoint(ctx,D_X,"X",'#111827',10,-4); drawPoint(ctx,D_Y,"Y",'#111827',-8,-12); } },
+    { title:"Langkah 3", text:"Dengan jejari yang SAMA, pusatkan kompas di X dan di Y (bergilir), lukis dua lengkok yang bersilang pada titik Z.",
+      rationale:"XZ = YZ kerana kedua-dua lengkok mempunyai jejari yang sama.",
+      draw(ctx){ drawSegment(ctx,D_O,D_A,{color:"#111827",width:2.2}); drawSegment(ctx,D_O,D_B,{color:"#111827",width:2.2});
+                 drawPoint(ctx,D_O,"O",'#111827',-18,14);
+                 drawArcThrough(ctx,D_O,D_r,D_X,D_Y,D_hintBisector,{color:"#d97706",dash:[4,3]});
+                 drawPoint(ctx,D_X,"X",'#111827',10,-4); drawPoint(ctx,D_Y,"Y",'#111827',-8,-12);
+                 drawArcAround(ctx,D_X,D_r2,D_Z,0.5,{color:"#d97706"});
+                 drawArcAround(ctx,D_Y,D_r2,D_Z,0.5,{color:"#d97706"});
+                 drawPoint(ctx,D_Z,"Z",'#111827',10,-4); } },
+    { title:"Langkah 4", text:"Gunakan pembaris untuk sambungkan O ke Z. Garis OZ membahagi sudut AOB kepada dua bahagian sama besar.",
+      rationale:"Segitiga OXZ dan OYZ kongruen (SSS: OX=OY, XZ=YZ, OZ sepunya), maka sudut XOZ = sudut YOZ — OZ ialah pembahagi dua sama sudut AOB.",
+      draw(ctx){ drawSegment(ctx,D_O,D_A,{color:"#111827",width:2.2}); drawSegment(ctx,D_O,D_B,{color:"#111827",width:2.2});
+                 drawPoint(ctx,D_O,"O",'#111827',-18,14); drawPoint(ctx,D_A,"A"); drawPoint(ctx,D_B,"B",'#111827',6,-10);
+                 drawArcThrough(ctx,D_O,D_r,D_X,D_Y,D_hintBisector,{color:"#d97706",dash:[3,4]});
+                 drawArcAround(ctx,D_X,D_r2,D_Z,0.5,{color:"#d97706",dash:[3,4]});
+                 drawArcAround(ctx,D_Y,D_r2,D_Z,0.5,{color:"#d97706",dash:[3,4]});
+                 drawSegment(ctx,D_O,D_Zext,{color:"#16a34a",width:3.2});
+                 drawPoint(ctx,D_X,"X",'#111827',10,-4); drawPoint(ctx,D_Y,"Y",'#111827',-8,-12); drawPoint(ctx,D_Z,"Z",'#111827',10,-4);
+                 drawAngleMark(ctx,D_O,45,D_X,D_Z,dirAt(D_O,(D_Adeg+D_Bdeg/2)/2,45),"#16a34a");
+                 drawAngleMark(ctx,D_O,65,D_Z,D_Y,dirAt(D_O,(D_Bdeg/2+D_Bdeg)/2,65),"#16a34a"); } }
+  ]
+};
+
+const topics=[topicA,topicB,topicC,topicD];
+
+/* ---------- app state / rendering ---------- */
+let currentTopic=0, currentStep=0;
+const canvas=document.getElementById('stage');
+const ctx=canvas.getContext('2d');
+
+function render(){
+  const t=topics[currentTopic];
+  ctx.clearRect(0,0,W,H);
+  drawGrid(ctx,W,H);
+  for(let i=0;i<=currentStep;i++){ t.steps[i].draw(ctx); }
+
+  document.getElementById('topicTitle').textContent=t.title;
+  document.getElementById('topicGoal').textContent=t.goal;
+  document.getElementById('stepTitle').textContent=t.steps[currentStep].title+" / "+t.steps.length;
+  document.getElementById('stepText').textContent=t.steps[currentStep].text;
+  document.getElementById('stepRationale').textContent=t.steps[currentStep].rationale;
+
+  const concBox=document.getElementById('conclusionBox');
+  if(currentStep===t.steps.length-1){
+    concBox.classList.add('show');
+    document.getElementById('conclusionText').textContent=t.conclusion;
+  } else {
+    concBox.classList.remove('show');
+  }
+
+  const dotsWrap=document.getElementById('dots');
+  dotsWrap.innerHTML='';
+  t.steps.forEach((s,i)=>{
+    const d=document.createElement('span');
+    if(i===currentStep) d.classList.add('on');
+    dotsWrap.appendChild(d);
+  });
+
+  const list=document.getElementById('stepList');
+  list.innerHTML='';
+  t.steps.forEach((s,i)=>{
+    const li=document.createElement('li');
+    li.textContent=s.title+": "+s.text;
+    if(i===currentStep) li.classList.add('current');
+    list.appendChild(li);
+  });
+
+  document.getElementById('prevBtn').disabled = currentStep===0;
+  document.getElementById('nextBtn').disabled = currentStep===t.steps.length-1;
+
+  document.querySelectorAll('.tab-btn').forEach((btn,i)=>{
+    btn.classList.toggle('active', i===currentTopic);
+  });
+}
+
+function buildTabs(){
+  const wrap=document.getElementById('tabs');
+  wrap.innerHTML='';
+  topics.forEach((t,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tab-btn';
+    btn.innerHTML='<span class="num">'+(i+1)+'</span>'+t.navLabel;
+    btn.addEventListener('click',()=>{ currentTopic=i; currentStep=0; render(); });
+    wrap.appendChild(btn);
+  });
+}
+
+document.getElementById('prevBtn').addEventListener('click',()=>{
+  if(currentStep>0){ currentStep--; render(); }
+});
+document.getElementById('nextBtn').addEventListener('click',()=>{
+  const t=topics[currentTopic];
+  if(currentStep<t.steps.length-1){ currentStep++; render(); }
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  currentStep=0; render();
+});
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='ArrowRight') document.getElementById('nextBtn').click();
+  if(e.key==='ArrowLeft') document.getElementById('prevBtn').click();
+});
+
+buildTabs();
+render();
+</script>
+</body>
+</html>
