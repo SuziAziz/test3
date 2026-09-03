@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembinaan Geometri — Matematik Tingkatan 1</title>
+<style>
+  :root{
+    --bg:#f3f4f6;
+    --panel:#ffffff;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --accent:#2563eb;
+    --accent-soft:#dbeafe;
+    --amber:#d97706;
+    --green:#16a34a;
+    --border:#e5e7eb;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:linear-gradient(180deg,#eef2ff,#f8fafc 320px);
+    color:var(--ink);
+    padding:24px;
+  }
+  .app{
+    max-width:1080px;
+    margin:0 auto;
+  }
+  header.top{
+    text-align:center;
+    margin-bottom:20px;
+  }
+  header.top h1{
+    margin:0 0 6px;
+    font-size:1.6rem;
+    color:#1e3a8a;
+  }
+  header.top p{
+    margin:0;
+    color:var(--muted);
+    font-size:0.95rem;
+  }
+  .tabs{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .tab-btn{
+    background:var(--panel);
+    border:2px solid var(--border);
+    border-radius:12px;
+    padding:12px 14px;
+    text-align:left;
+    cursor:pointer;
+    font-size:0.9rem;
+    font-weight:600;
+    color:var(--ink);
+    transition:border-color .15s, background .15s, transform .1s;
+  }
+  .tab-btn .num{
+    display:inline-block;
+    width:22px;height:22px;
+    line-height:22px;
+    text-align:center;
+    border-radius:50%;
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-size:0.8rem;
+    margin-right:8px;
+  }
+  .tab-btn:hover{ transform:translateY(-1px); border-color:#c7d2fe; }
+  .tab-btn.active{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .card{
+    background:var(--panel);
+    border-radius:var(--radius);
+    border:1px solid var(--border);
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+    padding:20px;
+  }
+  .topic-title{
+    margin:0 0 4px;
+    font-size:1.2rem;
+    color:#111827;
+  }
+  .topic-goal{
+    margin:0 0 16px;
+    color:var(--muted);
+    font-size:0.9rem;
+  }
+  .layout{
+    display:grid;
+    grid-template-columns:1.35fr 1fr;
+    gap:20px;
+  }
+  @media (max-width:800px){
+    .layout{ grid-template-columns:1fr; }
+  }
+  .canvas-wrap{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:8px;
+  }
+  canvas{
+    width:100%;
+    height:auto;
+    display:block;
+    border-radius:6px;
+    background:#ffffff;
+  }
+  .controls{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:12px;
+  }
+  .controls .btns{ display:flex; gap:8px; }
+  button.ctrl{
+    border:none;
+    padding:9px 16px;
+    border-radius:8px;
+    font-size:0.85rem;
+    font-weight:600;
+    cursor:pointer;
+    background:var(--accent);
+    color:#fff;
+  }
+  button.ctrl.secondary{
+    background:#eef2ff;
+    color:var(--accent);
+  }
+  button.ctrl:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+  }
+  .dots{
+    display:flex;
+    gap:6px;
+  }
+  .dots span{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--border);
+    display:inline-block;
+  }
+  .dots span.on{ background:var(--accent); }
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:10px;
+    font-size:0.75rem;
+    color:var(--muted);
+  }
+  .legend .sw{
+    display:inline-block;
+    width:16px;height:0;
+    border-top-width:3px;
+    border-top-style:solid;
+    margin-right:4px;
+    vertical-align:middle;
+  }
+  .explain{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .step-box{
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-left:4px solid var(--accent);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .step-box h3{
+    margin:0 0 6px;
+    font-size:0.95rem;
+    color:var(--accent);
+  }
+  .step-box p{
+    margin:0;
+    font-size:0.9rem;
+    line-height:1.5;
+  }
+  .rationale{
+    background:#fffbeb;
+    border:1px solid #fde68a;
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .rationale h3{
+    margin:0 0 6px;
+    font-size:0.85rem;
+    color:var(--amber);
+  }
+  .rationale p{
+    margin:0;
+    font-size:0.87rem;
+    line-height:1.5;
+    color:#78350f;
+  }
+  .conclusion{
+    background:#ecfdf5;
+    border:1px solid #a7f3d0;
+    border-radius:10px;
+    padding:14px 16px;
+    display:none;
+  }
+  .conclusion.show{ display:block; }
+  .conclusion h3{
+    margin:0 0 6px;
+    font-size:0.85rem;
+    color:var(--green);
+  }
+  .conclusion p{
+    margin:0;
+    font-size:0.87rem;
+    line-height:1.5;
+    color:#065f46;
+  }
+  .step-list{
+    font-size:0.8rem;
+    color:var(--muted);
+  }
+  .step-list ol{
+    margin:6px 0 0;
+    padding-left:18px;
+  }
+  .step-list li{
+    margin-bottom:3px;
+  }
+  .step-list li.current{
+    color:var(--accent);
+    font-weight:700;
+  }
+  footer.note{
+    text-align:center;
+    color:var(--muted);
+    font-size:0.75rem;
+    margin-top:18px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <h1>Pembinaan Geometri</h1>
+    <p>Matematik KSSM Tingkatan 1 &nbsp;•&nbsp; Membina tembereng garis, pembahagi dua sama serenjang, garis serenjang &amp; garis selari</p>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <h2 class="topic-title" id="topicTitle"></h2>
+    <p class="topic-goal" id="topicGoal"></p>
+
+    <div class="layout">
+      <div>
+        <div class="canvas-wrap">
+          <canvas id="stage" width="700" height="460"></canvas>
+        </div>
+        <div class="controls">
+          <div class="btns">
+            <button class="ctrl secondary" id="prevBtn">◀ Sebelum</button>
+            <button class="ctrl" id="nextBtn">Seterus ▶</button>
+            <button class="ctrl secondary" id="resetBtn">Main Semula</button>
+          </div>
+          <div class="dots" id="dots"></div>
+        </div>
+        <div class="legend">
+          <span><span class="sw" style="border-color:#111827"></span>Garis / titik diberi</span>
+          <span><span class="sw" style="border-color:#d97706;border-top-style:dashed"></span>Lengkok kompas</span>
+          <span><span class="sw" style="border-color:#2563eb"></span>Garis pembinaan</span>
+          <span><span class="sw" style="border-color:#16a34a"></span>Hasil akhir</span>
+        </div>
+      </div>
+
+      <div class="explain">
+        <div class="step-box">
+          <h3 id="stepTitle">Langkah 1</h3>
+          <p id="stepText"></p>
+        </div>
+        <div class="rationale">
+          <h3>Rasional / Sebab</h3>
+          <p id="stepRationale"></p>
+        </div>
+        <div class="conclusion" id="conclusionBox">
+          <h3>Kesimpulan</h3>
+          <p id="conclusionText"></p>
+        </div>
+        <div class="step-list">
+          <strong>Senarai langkah:</strong>
+          <ol id="stepList"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="note">Klik "Seterus" untuk melihat pembinaan dibina langkah demi langkah, lengkap dengan penerangan rasional geometri.</footer>
+</div>
+
+<script>
+/* ---------- geometry helpers ---------- */
+function pt(x,y){ return {x,y}; }
+function sub(a,b){ return pt(a.x-b.x, a.y-b.y); }
+function add(a,b){ return pt(a.x+b.x, a.y+b.y); }
+function scaleV(v,s){ return pt(v.x*s, v.y*s); }
+function dist(a,b){ return Math.hypot(b.x-a.x, b.y-a.y); }
+function normalize(v){ const l=Math.hypot(v.x,v.y)||1; return pt(v.x/l, v.y/l); }
+function mid(a,b){ return pt((a.x+b.x)/2,(a.y+b.y)/2); }
+
+function drawGrid(ctx,w,h){
+  ctx.save();
+  ctx.strokeStyle="#eef1f6";
+  ctx.lineWidth=1;
+  for(let x=0;x<=w;x+=20){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for(let y=0;y<=h;y+=20){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawPoint(ctx,p,label,color,dx,dy){
+  color = color||"#111827"; dx = dx===undefined?8:dx; dy=dy===undefined?-8:dy;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,4.2,0,Math.PI*2);
+  ctx.fillStyle=color;
+  ctx.fill();
+  if(label){
+    ctx.fillStyle=color;
+    ctx.font="700 15px Segoe UI, sans-serif";
+    ctx.fillText(label, p.x+dx, p.y+dy);
+  }
+}
+
+function drawSegment(ctx,p1,p2,opts){
+  opts=opts||{};
+  ctx.save();
+  ctx.strokeStyle=opts.color||"#111827";
+  ctx.lineWidth=opts.width||2;
+  ctx.setLineDash(opts.dash||[]);
+  ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(p1.x,p1.y);
+  ctx.lineTo(p2.x,p2.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function normAngle(a){ a = a % (2*Math.PI); if(a<0) a += 2*Math.PI; return a; }
+
+function arcRangeThrough(center,p1,p2,hint,pad){
+  pad = pad===undefined?0.28:pad;
+  const a1=normAngle(Math.atan2(p1.y-center.y,p1.x-center.x));
+  const a2=normAngle(Math.atan2(p2.y-center.y,p2.x-center.x));
+  const h =normAngle(Math.atan2(hint.y-center.y,hint.x-center.x));
+  function within(s,e,a){ let ee=e; if(ee<s) ee+=2*Math.PI; let aa=a; if(aa<s) aa+=2*Math.PI; return aa>=s && aa<=ee; }
+  let start,end;
+  if(within(a1,a2,h)){ start=a1; end=a2; if(end<start) end+=2*Math.PI; }
+  else { start=a2; end=a1; if(end<start) end+=2*Math.PI; }
+  return {start:start-pad, end:end+pad};
+}
+
+function drawArc(ctx,center,r,startAngle,endAngle,opts){
+  opts=opts||{};
+  ctx.save();
+  ctx.strokeStyle=opts.color||"#d97706";
+  ctx.lineWidth=opts.width||1.6;
+  ctx.setLineDash(opts.dash||[6,4]);
+  ctx.beginPath();
+  ctx.arc(center.x,center.y,r,startAngle,endAngle,false);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawArcThrough(ctx,center,r,p1,p2,hint,opts){
+  const rg = arcRangeThrough(center,p1,p2,hint, opts&&opts.pad);
+  drawArc(ctx,center,r,rg.start,rg.end,opts);
+}
+
+function drawArcAround(ctx,center,r,target,pad,opts){
+  pad = pad===undefined?0.35:pad;
+  const a = Math.atan2(target.y-center.y,target.x-center.x);
+  drawArc(ctx,center,r,a-pad,a+pad,opts);
+}
+
+function drawRightAngle(ctx,corner,dir1,dir2,size,color){
+  size = size||13; color = color||"#111827";
+  const p1=add(corner,scaleV(dir1,size));
+  const p2=add(corner,scaleV(dir2,size));
+  const p3=add(p1,scaleV(dir2,size));
+  ctx.save();
+  ctx.strokeStyle=color; ctx.lineWidth=1.5; ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(p1.x,p1.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p2.x,p2.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTick(ctx,p1,p2,color){
+  color = color||"#111827";
+  const m = mid(p1,p2);
+  const dir = normalize(sub(p2,p1));
+  const perp = pt(-dir.y,dir.x);
+  drawSegment(ctx, add(m,scaleV(perp,7)), add(m,scaleV(perp,-7)), {color,width:2});
+}
+
+const W=700,H=460;
+
+/* ================= TOPIC 1 : tembereng garis ================= */
+const P1_P = pt(90,90), P1_Q = pt(240,90);           // given segment PQ, length 150
+const P1_A = pt(90,350);                              // start point on ray
+const P1_RAYEND = pt(650,350);
+const P1_B = pt(240,350);                             // A + 150 along ray
+
+const topic1 = {
+  key:"tembereng",
+  navLabel:"Tembereng Garis",
+  title:"(i) Membina Tembereng Garis",
+  goal:"Membina tembereng garis AB yang sama panjang dengan tembereng garis PQ yang diberi, menggunakan pembaris dan kompas.",
+  conclusion:"Oleh sebab kompas mengekalkan jejari (jarak) yang tetap sepanjang pembinaan, lengkok yang dilukis dari A dengan jejari PQ memotong sinar pada titik yang sentiasa berjarak PQ dari A. Justeru AB = PQ.",
+  steps:[
+    { title:"Langkah 1", text:"Diberi tembereng garis PQ yang hendak disalin panjangnya.",
+      rationale:"Kita mesti tahu dengan tepat titik mula (P) dan titik akhir (Q) supaya jejari kompas boleh dilaraskan bersamaan PQ.",
+      draw(ctx){ drawSegment(ctx,P1_P,P1_Q,{color:"#111827",width:2.4}); drawPoint(ctx,P1_P,"P"); drawPoint(ctx,P1_Q,"Q"); } },
+    { title:"Langkah 2", text:"Tandakan satu titik A. Menggunakan pembaris, lukis satu sinar (garis lurus) bermula dari A.",
+      rationale:"Sinar ini akan menjadi tempat kedudukan tembereng garis baharu AB. Ia perlu lebih panjang daripada PQ supaya lengkok kompas nanti pasti memotongnya.",
+      draw(ctx){ drawSegment(ctx,P1_P,P1_Q,{color:"#111827",width:2.4}); drawPoint(ctx,P1_P,"P"); drawPoint(ctx,P1_Q,"Q");
+                 drawSegment(ctx,P1_A,P1_RAYEND,{color:"#2563eb",width:2}); drawPoint(ctx,P1_A,"A"); } },
+    { title:"Langkah 3", text:"Laraskan lebar kompas supaya sama dengan panjang PQ — letak pusat kompas di P dan hujung pensel di Q.",
+      rationale:"Lebar kompas yang tetap ini ialah 'ukuran' yang akan dipindahkan. Kompas tidak diubah lebarnya selepas ini.",
+      draw(ctx){ drawSegment(ctx,P1_P,P1_Q,{color:"#111827",width:2.4}); drawPoint(ctx,P1_P,"P"); drawPoint(ctx,P1_Q,"Q");
+                 drawSegment(ctx,P1_A,P1_RAYEND,{color:"#2563eb",width:2}); drawPoint(ctx,P1_A,"A");
+                 drawArcAround(ctx,P1_P,dist(P1_P,P1_Q),P1_Q,0.35,{color:"#d97706"}); } },
+    { title:"Langkah 4", text:"Tanpa mengubah lebar kompas, letakkan pusat kompas di A dan lukis satu lengkok memotong sinar tadi.",
+      rationale:"Setiap titik pada lengkok ini berjarak PQ daripada A (sifat lengkok kompas = lokus titik sama jarak dari pusat). Maka titik persilangan dengan sinar pasti berjarak PQ dari A.",
+      draw(ctx){ drawSegment(ctx,P1_P,P1_Q,{color:"#111827",width:2.4}); drawPoint(ctx,P1_P,"P"); drawPoint(ctx,P1_Q,"Q");
+                 drawSegment(ctx,P1_A,P1_RAYEND,{color:"#2563eb",width:2}); drawPoint(ctx,P1_A,"A");
+                 drawArcAround(ctx,P1_A,dist(P1_P,P1_Q),P1_B,0.5,{color:"#d97706"}); } },
+    { title:"Langkah 5", text:"Namakan titik persilangan sebagai B. Tembereng garis AB ialah pembinaan yang dikehendaki.",
+      rationale:"Kerana jejari kompas tidak berubah (= PQ) dan B terletak tepat pada lengkok itu, maka AB = PQ.",
+      draw(ctx){ drawSegment(ctx,P1_P,P1_Q,{color:"#111827",width:2.4}); drawPoint(ctx,P1_P,"P"); drawPoint(ctx,P1_Q,"Q");
+                 drawSegment(ctx,P1_A,P1_RAYEND,{color:"#2563eb",width:1.4,dash:[3,4]});
+                 drawArcAround(ctx,P1_A,dist(P1_P,P1_Q),P1_B,0.5,{color:"#d97706",dash:[4,3]});
+                 drawSegment(ctx,P1_A,P1_B,{color:"#16a34a",width:3.2});
+                 drawPoint(ctx,P1_A,"A"); drawPoint(ctx,P1_B,"B");
+                 drawTick(ctx,P1_P,P1_Q,"#111827"); drawTick(ctx,P1_A,P1_B,"#16a34a");
+                 ctx.font="italic 13px Segoe UI"; ctx.fillStyle="#16a34a"; ctx.fillText("AB = PQ", (P1_A.x+P1_B.x)/2-24, P1_A.y+26); } }
+  ]
+};
+
+/* ================= TOPIC 2 : pembahagi dua sama serenjang ================= */
+const P2_A = pt(150,230), P2_B = pt(450,230);
+const P2_R = 220;
+const P2_M = mid(P2_A,P2_B);
+const P2_H = Math.sqrt(P2_R*P2_R - (dist(P2_A,P2_B)/2)*(dist(P2_A,P2_B)/2));
+const P2_C = pt(P2_M.x, P2_M.y - P2_H);
+const P2_D = pt(P2_M.x, P2_M.y + P2_H);
+
+const topic2 = {
+  key:"pukal",
+  navLabel:"Pembahagi Dua Sama Serenjang",
+  title:"(ii) Pembahagi Dua Sama Serenjang bagi Suatu Tembereng Garis",
+  goal:"Membina garis yang membahagi dua sama tembereng garis AB dan berserenjang dengannya, menggunakan kompas dan pembaris sahaja.",
+  conclusion:"AC = AD = BC = BD kerana kedua-dua lengkok dilukis dengan jejari yang sama. Maka C dan D sama jarak dari A dan B, jadi CD ialah pembahagi dua sama serenjang bagi AB: ia memotong AB tepat di titik tengah M (AM = MB) pada sudut tepat.",
+  steps:[
+    { title:"Langkah 1", text:"Diberi tembereng garis AB yang hendak dibina pembahagi dua sama serenjangnya.",
+      rationale:"AB ialah rujukan asas — semua lengkok seterusnya dilukis berpusat di A dan B.",
+      draw(ctx){ drawSegment(ctx,P2_A,P2_B,{color:"#111827",width:2.4}); drawPoint(ctx,P2_A,"A"); drawPoint(ctx,P2_B,"B"); } },
+    { title:"Langkah 2", text:"Buka kompas melebihi separuh panjang AB. Dengan pusat di A, lukis satu lengkok besar di atas dan di bawah AB.",
+      rationale:"Jejari mesti lebih daripada separuh AB supaya lengkok dari A dan dari B nanti benar-benar bersilang (bukan hanya bersentuhan).",
+      draw(ctx){ drawSegment(ctx,P2_A,P2_B,{color:"#111827",width:2.4}); drawPoint(ctx,P2_A,"A"); drawPoint(ctx,P2_B,"B");
+                 drawArcThrough(ctx,P2_A,P2_R,P2_C,P2_D,P2_B,{color:"#d97706"}); } },
+    { title:"Langkah 3", text:"Dengan lebar kompas yang SAMA, pindahkan pusat kompas ke B dan lukis satu lengkok lagi.",
+      rationale:"Jejari mesti dikekalkan sama seperti langkah 2 supaya titik persilangan sama jarak dari A dan dari B.",
+      draw(ctx){ drawSegment(ctx,P2_A,P2_B,{color:"#111827",width:2.4}); drawPoint(ctx,P2_A,"A"); drawPoint(ctx,P2_B,"B");
+                 drawArcThrough(ctx,P2_A,P2_R,P2_C,P2_D,P2_B,{color:"#d97706"});
+                 drawArcThrough(ctx,P2_B,P2_R,P2_C,P2_D,P2_A,{color:"#d97706"}); } },
+    { title:"Langkah 4", text:"Tandakan dua titik persilangan lengkok sebagai C (atas) dan D (bawah).",
+      rationale:"C dan D setiap satu berjarak sejauh jejari kompas dari A dan dari B — iaitu AC = BC = AD = BD.",
+      draw(ctx){ drawSegment(ctx,P2_A,P2_B,{color:"#111827",width:2.4}); drawPoint(ctx,P2_A,"A"); drawPoint(ctx,P2_B,"B");
+                 drawArcThrough(ctx,P2_A,P2_R,P2_C,P2_D,P2_B,{color:"#d97706"});
+                 drawArcThrough(ctx,P2_B,P2_R,P2_C,P2_D,P2_A,{color:"#d97706"});
+                 drawPoint(ctx,P2_C,"C",'#111827',8,-8); drawPoint(ctx,P2_D,"D",'#111827',8,16); } },
+    { title:"Langkah 5", text:"Gunakan pembaris untuk melukis garis lurus melalui C dan D. Garis CD ialah pembahagi dua sama serenjang bagi AB.",
+      rationale:"Sebarang titik sama jarak dari A dan B mesti terletak pada pembahagi dua sama serenjang bagi AB (sifat lokus). C dan D kedua-duanya sama jarak dari A dan B, maka garis CD itulah pembahagi dua sama serenjangnya — ia bersilang AB pada sudut tepat di titik tengah M.",
+      draw(ctx){ drawSegment(ctx,P2_A,P2_B,{color:"#111827",width:2.4}); drawPoint(ctx,P2_A,"A"); drawPoint(ctx,P2_B,"B");
+                 drawArcThrough(ctx,P2_A,P2_R,P2_C,P2_D,P2_B,{color:"#d97706",dash:[4,3]});
+                 drawArcThrough(ctx,P2_B,P2_R,P2_C,P2_D,P2_A,{color:"#d97706",dash:[4,3]});
+                 drawSegment(ctx,P2_C,P2_D,{color:"#16a34a",width:3.2});
+                 drawPoint(ctx,P2_C,"C",'#111827',8,-8); drawPoint(ctx,P2_D,"D",'#111827',8,16);
+                 drawPoint(ctx,P2_M,"M",'#16a34a',10,4);
+                 drawRightAngle(ctx,P2_M, pt(1,0), pt(0,-1), 13, "#111827");
+                 drawTick(ctx,P2_A,P2_M,"#111827"); drawTick(ctx,P2_M,P2_B,"#111827"); } }
+  ]
+};
+
+/* ================= TOPIC 3 : garis serenjang dari satu titik ================= */
+const P3_Lstart = pt(80,150), P3_Lend = pt(620,150);
+const P3_P = pt(380,60);
+const P3_R1 = 200;
+const P3_dy = 150-60;
+const P3_dx = Math.sqrt(P3_R1*P3_R1 - P3_dy*P3_dy);
+const P3_Aa = pt(P3_P.x - P3_dx, 150);
+const P3_Bb = pt(P3_P.x + P3_dx, 150);
+const P3_R2 = 220;
+const P3_ABmid = mid(P3_Aa,P3_Bb);
+const P3_h2 = Math.sqrt(P3_R2*P3_R2 - (dist(P3_Aa,P3_Bb)/2)*(dist(P3_Aa,P3_Bb)/2));
+const P3_Q = pt(P3_ABmid.x, P3_ABmid.y + P3_h2);
+const P3_F = pt(P3_ABmid.x, 150);
+
+const topic3 = {
+  key:"serenjang",
+  navLabel:"Garis Serenjang",
+  title:"(iii) Garis Serenjang kepada Suatu Garis Lurus (dari titik di luar garis)",
+  goal:"Membina garis lurus melalui titik P yang berserenjang dengan garis l, dengan P terletak di luar garis l.",
+  conclusion:"PA = PB (jejari lengkok dari P) dan QA = QB (jejari sama dari A dan B). Ini bermakna P dan Q kedua-duanya sama jarak dari A dan B, jadi kedua-duanya terletak pada pembahagi dua sama serenjang bagi AB. Oleh itu garis PQ berserenjang dengan AB — dan dengan itu berserenjang dengan garis l.",
+  steps:[
+    { title:"Langkah 1", text:"Diberi garis lurus l dan titik P yang tidak terletak di atas garis l.",
+      rationale:"Matlamat: bina garis melalui P yang bersilang garis l pada sudut tepat (90°).",
+      draw(ctx){ drawSegment(ctx,P3_Lstart,P3_Lend,{color:"#111827",width:2.4}); drawPoint(ctx,P3_P,"P"); ctx.font="14px Segoe UI"; ctx.fillStyle="#111827"; ctx.fillText("l",P3_Lend.x+6,P3_Lend.y+4); } },
+    { title:"Langkah 2", text:"Dengan pusat kompas di P, lukis satu lengkok yang memotong garis l pada dua titik, A dan B.",
+      rationale:"Kerana kedua-dua titik A dan B berada pada lengkok yang sama berpusat P, maka PA = PB.",
+      draw(ctx){ drawSegment(ctx,P3_Lstart,P3_Lend,{color:"#111827",width:2.4});
+                 drawArcThrough(ctx,P3_P,P3_R1,P3_Aa,P3_Bb,P3_F,{color:"#d97706"});
+                 drawPoint(ctx,P3_P,"P"); drawPoint(ctx,P3_Aa,"A"); drawPoint(ctx,P3_Bb,"B"); } },
+    { title:"Langkah 3", text:"Dengan pusat di A, lukis satu lengkok di sebelah bawah garis l (jejari lebih separuh AB).",
+      rationale:"Lengkok ini ialah set semua titik yang berjarak sama (jejari tersebut) dari A.",
+      draw(ctx){ drawSegment(ctx,P3_Lstart,P3_Lend,{color:"#111827",width:2.4});
+                 drawArcThrough(ctx,P3_P,P3_R1,P3_Aa,P3_Bb,P3_F,{color:"#d97706",dash:[4,3]});
+                 drawPoint(ctx,P3_P,"P"); drawPoint(ctx,P3_Aa,"A"); drawPoint(ctx,P3_Bb,"B");
+                 drawArcAround(ctx,P3_Aa,P3_R2,pt(300,320),0.5,{color:"#d97706"}); } },
+    { title:"Langkah 4", text:"Dengan lebar kompas yang SAMA, pusat di B, lukis satu lengkok lagi di bawah garis l. Tandakan persilangan sebagai Q.",
+      rationale:"QA = QB kerana kedua-dua lengkok (dari A dan dari B) mempunyai jejari yang sama.",
+      draw(ctx){ drawSegment(ctx,P3_Lstart,P3_Lend,{color:"#111827",width:2.4});
+                 drawArcThrough(ctx,P3_P,P3_R1,P3_Aa,P3_Bb,P3_F,{color:"#d97706",dash:[4,3]});
+                 drawPoint(ctx,P3_P,"P"); drawPoint(ctx,P3_Aa,"A"); drawPoint(ctx,P3_Bb,"B");
+                 drawArcAround(ctx,P3_Aa,P3_R2,P3_Q,0.5,{color:"#d97706"});
+                 drawArcAround(ctx,P3_Bb,P3_R2,P3_Q,0.5,{color:"#d97706"});
+                 drawPoint(ctx,P3_Q,"Q",'#111827',8,18); } },
+    { title:"Langkah 5", text:"Gunakan pembaris untuk melukis garis lurus melalui P dan Q. Garis PQ inilah garis serenjang kepada l melalui P.",
+      rationale:"P dan Q sama jarak dari A dan B, jadi PQ ialah pembahagi dua sama serenjang bagi AB. Kerana AB terletak di atas garis l, maka PQ ⊥ l.",
+      draw(ctx){ drawSegment(ctx,P3_Lstart,P3_Lend,{color:"#111827",width:2.4});
+                 drawArcThrough(ctx,P3_P,P3_R1,P3_Aa,P3_Bb,P3_F,{color:"#d97706",dash:[4,3]});
+                 drawArcAround(ctx,P3_Aa,P3_R2,P3_Q,0.5,{color:"#d97706",dash:[4,3]});
+                 drawArcAround(ctx,P3_Bb,P3_R2,P3_Q,0.5,{color:"#d97706",dash:[4,3]});
+                 drawSegment(ctx,P3_P,P3_Q,{color:"#16a34a",width:3.2});
+                 drawPoint(ctx,P3_P,"P"); drawPoint(ctx,P3_Aa,"A"); drawPoint(ctx,P3_Bb,"B"); drawPoint(ctx,P3_Q,"Q",'#111827',8,18);
+                 drawRightAngle(ctx,P3_F, pt(1,0), pt(0,-1), 13, "#111827"); } }
+  ]
+};
+
+/* ================= TOPIC 4 : garis selari ================= */
+const P4_Lstart = pt(80,350), P4_Lend = pt(620,350);
+const P4_A = pt(450,350);
+const P4_P = pt(300,150);
+const P4_dir = normalize(sub(P4_P,P4_A));           // A -> P direction
+const P4_behindA = add(P4_A, scaleV(P4_dir,-80));    // extend transversal beyond A
+const P4_beyondP = add(P4_P, scaleV(P4_dir,130));    // extend transversal beyond P
+const P4_r = 100;
+const P4_X = add(P4_A, scaleV(P4_dir,P4_r));
+const P4_Y = add(P4_A, pt(P4_r,0));
+const P4_Xp = add(P4_P, scaleV(P4_dir,P4_r));
+const P4_Yp = add(P4_P, pt(P4_r,0));
+const P4_chord = dist(P4_X,P4_Y);
+const P4_bisA = normalize(add(P4_dir, pt(1,0)));
+const P4_hintA = add(P4_A, scaleV(P4_bisA,P4_r));
+const P4_hintP = add(P4_P, scaleV(P4_bisA,P4_r));
+
+const topic4 = {
+  key:"selari",
+  navLabel:"Garis Selari",
+  title:"(iv) Garis Selari",
+  goal:"Membina garis m melalui titik P yang selari dengan garis l, menggunakan kaedah menyalin sudut sepadan dengan kompas.",
+  conclusion:"Pembinaan ini menyalin sudut di A ke titik P menggunakan kompas (PX' = AX = r, dan X'Y' = XY). Maka sudut sepadan yang terbentuk di P sama besar dengan sudut di A. Berdasarkan konvers sifat sudut sepadan, apabila dua sudut sepadan sama besar, garis-garis itu selari — maka garis m selari dengan garis l.",
+  steps:[
+    { title:"Langkah 1", text:"Diberi garis l dan titik P di luar garis l.",
+      rationale:"Matlamat: bina garis m melalui P supaya m selari dengan l (tidak akan bersilang l).",
+      draw(ctx){ drawSegment(ctx,P4_Lstart,P4_Lend,{color:"#111827",width:2.4}); drawPoint(ctx,P4_P,"P");
+                 ctx.font="14px Segoe UI"; ctx.fillStyle="#111827"; ctx.fillText("l",P4_Lend.x+6,P4_Lend.y+4); } },
+    { title:"Langkah 2", text:"Lukis garis pintasan (transversal) melalui P yang memotong garis l pada titik A.",
+      rationale:"Garis pintasan ini mewujudkan satu sudut di A yang akan disalin ke P.",
+      draw(ctx){ drawSegment(ctx,P4_Lstart,P4_Lend,{color:"#111827",width:2.4});
+                 drawSegment(ctx,P4_behindA,P4_beyondP,{color:"#2563eb",width:2});
+                 drawPoint(ctx,P4_P,"P"); drawPoint(ctx,P4_A,"A"); } },
+    { title:"Langkah 3", text:"Pusatkan kompas di A dengan sebarang jejari r; lukis lengkok merentasi kedua-dua garis, menghasilkan titik X (pada garis pintasan) dan Y (pada garis l).",
+      rationale:"Titik X dan Y menentukan saiz sudut di A: AX = AY = r.",
+      draw(ctx){ drawSegment(ctx,P4_Lstart,P4_Lend,{color:"#111827",width:2.4});
+                 drawSegment(ctx,P4_behindA,P4_beyondP,{color:"#2563eb",width:2});
+                 drawPoint(ctx,P4_P,"P"); drawPoint(ctx,P4_A,"A");
+                 drawArcThrough(ctx,P4_A,P4_r,P4_X,P4_Y,P4_hintA,{color:"#d97706"});
+                 drawPoint(ctx,P4_X,"X",'#111827',-16,-6); drawPoint(ctx,P4_Y,"Y",'#111827',8,16); } },
+    { title:"Langkah 4", text:"Dengan jejari yang SAMA (r), pusatkan kompas di P dan lukis lengkok merentasi garis pintasan, menghasilkan titik X'.",
+      rationale:"PX' = r = AX, supaya sudut baharu di P mempunyai 'lengan' yang sepadan dengan sudut di A.",
+      draw(ctx){ drawSegment(ctx,P4_Lstart,P4_Lend,{color:"#111827",width:2.4});
+                 drawSegment(ctx,P4_behindA,P4_beyondP,{color:"#2563eb",width:2});
+                 drawPoint(ctx,P4_P,"P"); drawPoint(ctx,P4_A,"A");
+                 drawArcThrough(ctx,P4_A,P4_r,P4_X,P4_Y,P4_hintA,{color:"#d97706",dash:[4,3]});
+                 drawPoint(ctx,P4_X,"X",'#111827',-16,-6); drawPoint(ctx,P4_Y,"Y",'#111827',8,16);
+                 drawArcAround(ctx,P4_P,P4_r,P4_Xp,0.55,{color:"#d97706"});
+                 drawPoint(ctx,P4_Xp,"X'",'#111827',-22,-4); } },
+    { title:"Langkah 5", text:"Ukur jarak XY dengan kompas. Pusatkan kompas di X' dengan lebar = XY, lukis lengkok kecil bersilang dengan lengkok di P — namakan persilangan itu Y'.",
+      rationale:"X'Y' = XY memastikan sudut di P (antara PX' dan PY') sama besar dengan sudut di A (antara AX dan AY) — kedua-dua segitiga AXY dan PX'Y' adalah kongruen (sisi-sisi-sisi).",
+      draw(ctx){ drawSegment(ctx,P4_Lstart,P4_Lend,{color:"#111827",width:2.4});
+                 drawSegment(ctx,P4_behindA,P4_beyondP,{color:"#2563eb",width:2});
+                 drawPoint(ctx,P4_P,"P"); drawPoint(ctx,P4_A,"A");
+                 drawArcThrough(ctx,P4_A,P4_r,P4_X,P4_Y,P4_hintA,{color:"#d97706",dash:[4,3]});
+                 drawPoint(ctx,P4_X,"X",'#111827',-16,-6); drawPoint(ctx,P4_Y,"Y",'#111827',8,16);
+                 drawArcAround(ctx,P4_P,P4_r,P4_hintP,0.55,{color:"#d97706",dash:[4,3]});
+                 drawPoint(ctx,P4_Xp,"X'",'#111827',-22,-4);
+                 drawArcAround(ctx,P4_Xp,P4_chord,P4_Yp,0.28,{color:"#d97706"});
+                 drawPoint(ctx,P4_Yp,"Y'",'#111827',8,-10); } },
+    { title:"Langkah 6", text:"Gunakan pembaris untuk melukis garis lurus melalui P dan Y', dilanjutkan ke kedua-dua arah. Garis inilah garis m.",
+      rationale:"Sudut sepadan (∠ di P dan ∠ di A) adalah sama besar hasil pembinaan kompas di atas. Berdasarkan konvers sifat sudut sepadan, garis m mestilah selari dengan garis l.",
+      draw(ctx){ drawSegment(ctx,P4_Lstart,P4_Lend,{color:"#111827",width:2.4});
+                 drawSegment(ctx,P4_behindA,P4_beyondP,{color:"#2563eb",width:1.4,dash:[3,4]});
+                 drawPoint(ctx,P4_P,"P"); drawPoint(ctx,P4_A,"A");
+                 drawArcThrough(ctx,P4_A,P4_r,P4_X,P4_Y,P4_hintA,{color:"#d97706",dash:[3,4]});
+                 drawArcAround(ctx,P4_P,P4_r,P4_hintP,0.55,{color:"#d97706",dash:[3,4]});
+                 const mStart=pt(P4_P.x-170,P4_P.y), mEnd=pt(P4_P.x+170,P4_P.y);
+                 drawSegment(ctx,mStart,mEnd,{color:"#16a34a",width:3.2});
+                 drawPoint(ctx,P4_Yp,"Y'",'#111827',8,-10);
+                 ctx.font="italic 14px Segoe UI"; ctx.fillStyle="#16a34a"; ctx.fillText("m", mEnd.x+6, mEnd.y+4); } }
+  ]
+};
+
+const topics=[topic1,topic2,topic3,topic4];
+
+/* ---------- app state / rendering ---------- */
+let currentTopic=0, currentStep=0;
+const canvas=document.getElementById('stage');
+const ctx=canvas.getContext('2d');
+
+function render(){
+  const t=topics[currentTopic];
+  ctx.clearRect(0,0,W,H);
+  drawGrid(ctx,W,H);
+  for(let i=0;i<=currentStep;i++){ t.steps[i].draw(ctx); }
+
+  document.getElementById('topicTitle').textContent=t.title;
+  document.getElementById('topicGoal').textContent=t.goal;
+  document.getElementById('stepTitle').textContent=t.steps[currentStep].title+" / "+t.steps.length;
+  document.getElementById('stepText').textContent=t.steps[currentStep].text;
+  document.getElementById('stepRationale').textContent=t.steps[currentStep].rationale;
+
+  const concBox=document.getElementById('conclusionBox');
+  if(currentStep===t.steps.length-1){
+    concBox.classList.add('show');
+    document.getElementById('conclusionText').textContent=t.conclusion;
+  } else {
+    concBox.classList.remove('show');
+  }
+
+  const dotsWrap=document.getElementById('dots');
+  dotsWrap.innerHTML='';
+  t.steps.forEach((s,i)=>{
+    const d=document.createElement('span');
+    if(i===currentStep) d.classList.add('on');
+    dotsWrap.appendChild(d);
+  });
+
+  const list=document.getElementById('stepList');
+  list.innerHTML='';
+  t.steps.forEach((s,i)=>{
+    const li=document.createElement('li');
+    li.textContent=s.title.replace('Langkah ','Langkah ')+": "+s.text;
+    if(i===currentStep) li.classList.add('current');
+    list.appendChild(li);
+  });
+
+  document.getElementById('prevBtn').disabled = currentStep===0;
+  document.getElementById('nextBtn').disabled = currentStep===t.steps.length-1;
+
+  document.querySelectorAll('.tab-btn').forEach((btn,i)=>{
+    btn.classList.toggle('active', i===currentTopic);
+  });
+}
+
+function buildTabs(){
+  const wrap=document.getElementById('tabs');
+  wrap.innerHTML='';
+  topics.forEach((t,i)=>{
+    const btn=document.createElement('button');
+    btn.className='tab-btn';
+    btn.innerHTML='<span class="num">'+(i+1)+'</span>'+t.navLabel;
+    btn.addEventListener('click',()=>{ currentTopic=i; currentStep=0; render(); });
+    wrap.appendChild(btn);
+  });
+}
+
+document.getElementById('prevBtn').addEventListener('click',()=>{
+  if(currentStep>0){ currentStep--; render(); }
+});
+document.getElementById('nextBtn').addEventListener('click',()=>{
+  const t=topics[currentTopic];
+  if(currentStep<t.steps.length-1){ currentStep++; render(); }
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  currentStep=0; render();
+});
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='ArrowRight') document.getElementById('nextBtn').click();
+  if(e.key==='ArrowLeft') document.getElementById('prevBtn').click();
+});
+
+buildTabs();
+render();
+</script>
+</body>
+</html>
